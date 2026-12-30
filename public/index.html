@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ruta 10K" />
+  <title>Ruta 10K &amp; PPL · Entreno y Salud</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Auth Screen (Cuentas en la nube) -->
+  <div id="authOverlay" class="pin-overlay">
+    <div class="pin-card auth-card">
+      <div class="pin-logo">FIT</div>
+      <h2>Entreno &amp; Running</h2>
+      <p class="muted" id="authSubtitle">Crea tu cuenta para guardar tu rutina y progreso en la nube</p>
+
+      <div class="segmented" id="authModeTabs" style="margin:14px 0;">
+        <button type="button" class="seg-btn active" data-authmode="login">Entrar</button>
+        <button type="button" class="seg-btn" data-authmode="signup">Crear cuenta</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label id="authNameWrap" class="hidden">
+          <span>Tu nombre</span>
+          <input type="text" id="authName" placeholder="Ej. Carlos" autocomplete="name" />
+        </label>
+        <label>
+          <span>Correo electrónico</span>
+          <input type="email" id="authEmail" placeholder="tu@correo.com" required autocomplete="email" />
+        </label>
+        <label>
+          <span>Contraseña (mín. 6 caracteres)</span>
+          <input type="password" id="authPassword" placeholder="••••••••" required minlength="6" autocomplete="current-password" />
+        </label>
+        <p id="authError" class="auth-error hidden"></p>
+        <p id="authInfo" class="auth-info hidden"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn" style="margin-top:8px;">
+          Entrar a mi cuenta
+        </button>
+      </form>
+
+      <button type="button" class="btn btn-ghost btn-sm btn-block" id="continueOfflineBtn" style="margin-top:12px;">
+        Continuar solo en este móvil (sin cuenta)
+      </button>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" style="display:none;">
+    <!-- Sticky Top Header + Navigation Tabs -->
+    <div class="top-sticky">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <h1>Entreno <span class="accent">&amp; Run</span></h1>
+            <p id="headerSubtitle" class="subtitle">Semana 1 · Plan personalizado</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="race-pill" id="raceCountdownPill" title="Días para tu carrera">
+            <span id="daysToRace">--</span>
+            <small>días 10K</small>
+          </div>
+          <button class="icon-btn" id="headerLogoutBtn" type="button" title="Cambiar cuenta / Cerrar sesión" aria-label="Cerrar sesión">🚪</button>
+        </div>
+      </header>
+
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button class="nav-btn active" data-tab="today">
+          <span class="nav-icon">⚡</span>
+          <span>Hoy</span>
+        </button>
+        <button class="nav-btn" data-tab="gym">
+          <span class="nav-icon">🏋️</span>
+          <span>Gym</span>
+        </button>
+        <button class="nav-btn" data-tab="run">
+          <span class="nav-icon">🏃</span>
+          <span>Running</span>
+        </button>
+        <button class="nav-btn" data-tab="nutrition">
+          <span class="nav-icon">🥗</span>
+          <span>Calorías</span>
+        </button>
+        <button class="nav-btn" data-tab="progress">
+          <span class="nav-icon">📈</span>
+          <span>Progreso</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="content">
+      <!-- TAB 1: HOY -->
+      <section id="tab-today" class="tab-panel active">
+        <!-- Weekly Strip -->
+        <div class="card">
+          <div class="card-header-row">
+            <span class="label">SEMANA ACTUAL</span>
+            <div class="week-stepper">
+              <button class="icon-btn" id="prevWeekBtn" aria-label="Semana anterior">‹</button>
+              <span id="todayWeekLabel">Sem 1 / 10</span>
+              <button class="icon-btn" id="nextWeekBtn" aria-label="Semana siguiente">›</button>
+            </div>
+          </div>
+          <div class="week-strip" id="weekStrip"></div>
+        </div>
+
+        <!-- Today's Focus Card -->
+        <div class="card hero-card" id="todayHeroCard">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Quick Daily Metrics -->
+        <div class="stats-grid">
+          <div class="stat-card" data-goto="nutrition">
+            <span class="stat-label">Objetivo Diario</span>
+            <strong class="stat-value accent" id="todayKcalStat">2450 kcal</strong>
+            <span class="stat-sub" id="todayMacrosStat">190P · 255C · 75G</span>
+          </div>
+          <div class="stat-card" data-goto="progress">
+            <span class="stat-label">Peso Actual</span>
+            <strong class="stat-value" id="todayWeightStat">109.0 kg</strong>
+            <span class="stat-sub" id="todayWeightDelta">Inicio: 109 kg</span>
+          </div>
+        </div>
+
+        <!-- Daily Health Habits -->
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Hábitos clave de hoy</h2>
+            <span class="badge" id="habitsBadge">0 / 4</span>
+          </div>
+          <div class="habits-list" id="habitsList"></div>
+        </div>
+
+        <!-- Movilidad exprés anti-rigidez (6 min) -->
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <span class="label">ANTI-RIGIDEZ · 6 MIN AL DÍA</span>
+              <h2 style="margin:2px 0 0;">Escudo Lumbar, Rodilla y Tobillo</h2>
+            </div>
+            <span class="badge" id="mobilityBadge">0 / 5</span>
+          </div>
+          <p class="muted" style="margin-top:0;">Haz estos 5 gestos antes de salir a correr o por la mañana para soltar la espalda baja y las piernas.</p>
+          <div class="habits-list" id="mobilityList"></div>
+        </div>
+
+        <!-- Safety Tip -->
+        <div class="card tip-card">
+          <h3 id="safetyTipTitle">Regla de oro (Reinicio 1 Ene · Meta −12 kg sin lesiones)</h3>
+          <p id="safetyTipBody">En carrera suave debes poder hablar sin jadear. Si hoy duele la espalda baja, rodilla o espinilla (&gt;4/10), cambia el bloque por el <strong>Plan B sin impacto</strong> (cinta inclinada, elíptica o bici): quemas la misma grasa y llegas entero al 10K de febrero.</p>
+        </div>
+      </section>
+
+      <!-- TAB 2: GIMNASIO -->
+      <section id="tab-gym" class="tab-panel">
+        <!-- Selector de tipo de rutina -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-header-row" style="margin-bottom:6px;">
+            <span class="label">TIPO DE RUTINA DE GIMNASIO</span>
+            <span class="badge" id="gymDaysCountBadge">3 días</span>
+          </div>
+          <select id="gymProgramSelect" class="select-input">
+            <option value="ppl">Plan Cristóbal · PPL Refuerzo (3 días)</option>
+            <option value="upper_lower">Torso / Pierna (4 días)</option>
+            <option value="full_body">Full Body (3 días)</option>
+            <option value="weider">Weider · Por músculo (5 días)</option>
+            <option value="custom">Personalizada (A tu medida)</option>
+          </select>
+        </div>
+
+        <div class="segmented" id="pplSelector"></div>
+
+        <!-- Semáforo de estado cuerpo / lumbar / rodillas -->
+        <div class="card">
+          <div class="card-header-row">
+            <span class="label">SEMÁFORO CUERPO · LUMBAR / RODILLAS</span>
+            <span class="badge" id="readinessBadge">🟢 Al 100%</span>
+          </div>
+          <div class="readiness-row" id="readinessSelector">
+            <button class="readiness-btn active" data-level="green">🟢 Fresco</button>
+            <button class="readiness-btn" data-level="yellow">🟡 Cargado</button>
+            <button class="readiness-btn" data-level="red">🔴 Molestia</button>
+          </div>
+          <p class="muted small-note" id="readinessAdvice" style="margin-bottom:0;">
+            Día verde: entrena con normalidad buscando progresar 1-2 reps o +2.5 kg con buena técnica.
+          </p>
+        </div>
+
+        <div id="gymRoutineHeader" class="card"></div>
+
+        <!-- Resumen de Volumen y Series en vivo -->
+        <div class="stats-grid" style="margin-bottom:12px;">
+          <div class="stat-card" style="cursor:default;">
+            <span class="stat-label">Volumen levantado</span>
+            <strong class="stat-value accent" id="gymVolumeStat">0 kg</strong>
+            <span class="stat-sub" id="gymVolumeSub">Series marcadas hoy</span>
+          </div>
+          <div class="stat-card" style="cursor:default;">
+            <span class="stat-label">Progreso sesión</span>
+            <strong class="stat-value" id="gymSetsProgressStat">0 / 0</strong>
+            <span class="stat-sub">Series completadas</span>
+          </div>
+        </div>
+
+        <!-- Rest Timer Bar -->
+        <div class="card timer-card">
+          <div class="timer-top">
+            <div>
+              <span class="label">TEMPORIZADOR DESCANSO</span>
+              <div class="timer-display" id="restTimerDisplay">01:30</div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-sm btn-primary" id="restTimerToggle">Iniciar</button>
+              <button class="btn btn-sm btn-ghost" id="restTimerReset">Reset</button>
+            </div>
+          </div>
+          <div class="timer-presets">
+            <button class="chip" data-rest="45">45s</button>
+            <button class="chip" data-rest="60">60s</button>
+            <button class="chip" data-rest="75">75s</button>
+            <button class="chip active" data-rest="90">90s</button>
+            <button class="chip" data-rest="120">2m</button>
+          </div>
+        </div>
+
+        <div id="gymExercisesList" class="stack"></div>
+
+        <!-- Añadir ejercicio propio -->
+        <div class="card">
+          <button class="btn btn-ghost btn-block" id="toggleAddExBtn" type="button">
+            + Añadir ejercicio propio a esta rutina
+          </button>
+          <div id="addExForm" class="add-ex-form hidden">
+            <label>
+              <span>Nombre del ejercicio</span>
+              <input type="text" id="newExName" placeholder="Ej. Crunch en polea alta" />
+            </label>
+            <div class="form-grid" style="margin-top:8px;">
+              <label>
+                <span>Series</span>
+                <input type="number" id="newExSets" value="3" min="1" max="8" inputmode="numeric" />
+              </label>
+              <label>
+                <span>Reps objetivo</span>
+                <input type="text" id="newExReps" value="10-12" />
+              </label>
+              <label>
+                <span>Peso inicial (kg)</span>
+                <input type="number" id="newExWeight" value="15" step="0.5" inputmode="decimal" />
+              </label>
+              <label>
+                <span>Descanso (seg)</span>
+                <input type="number" id="newExRest" value="60" step="15" inputmode="numeric" />
+              </label>
+            </div>
+            <div class="backup-row" style="margin-top:10px;">
+              <button class="btn btn-primary btn-sm" id="saveNewExBtn" type="button" style="flex:1;">Guardar ejercicio</button>
+              <button class="btn btn-ghost btn-sm" id="cancelNewExBtn" type="button">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="finishGymBtn">
+          Marcar entrenamiento de hoy como completado
+        </button>
+      </section>
+
+      <!-- TAB 3: RUNNING -->
+      <section id="tab-run" class="tab-panel">
+        <!-- Selector de distancia / objetivo de carrera -->
+        <div class="card" style="padding:12px 14px;">
+          <div class="card-header-row" style="margin-bottom:6px;">
+            <span class="label">OBJETIVO / DISTANCIA RUNNING</span>
+            <span class="badge" id="runGoalBadge">10K</span>
+          </div>
+          <select id="runGoalSelect" class="select-input">
+            <option value="10k">Plan 10K Febrero · Reinicio Progresivo (8 sem)</option>
+            <option value="5k">Plan 5K Suave (10 semanas · 3 días/sem)</option>
+            <option value="21k">Media Maratón · 21K (10 semanas · 3 días/sem)</option>
+            <option value="none">Solo Gimnasio (sin plan de running)</option>
+          </select>
+        </div>
+
+        <!-- Semáforo Running (mismo estado del día) -->
+        <div class="card">
+          <div class="card-header-row">
+            <span class="label">¿CÓMO ESTÁ TU CUERPO HOY? (LUMBAR / RODILLAS)</span>
+            <span class="badge" id="runReadinessBadge">🟢 Al 100%</span>
+          </div>
+          <div class="readiness-row" id="runReadinessSelector">
+            <button class="readiness-btn active" data-level="green">🟢 Fresco</button>
+            <button class="readiness-btn" data-level="yellow">🟡 Cargado</button>
+            <button class="readiness-btn" data-level="red">🔴 Molestia</button>
+          </div>
+          <p class="muted small-note" id="runReadinessAdvice" style="margin-bottom:0;"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <span class="label" id="runPlanHeaderLabel">PLAN RUNNING</span>
+              <h2 id="runWeekTitle">Semana 1</h2>
+            </div>
+            <div class="week-stepper">
+              <button class="icon-btn" id="runPrevWeek">‹</button>
+              <span id="runWeekNum">1 / 8</span>
+              <button class="icon-btn" id="runNextWeek">›</button>
+            </div>
+          </div>
+          <p id="runWeekPhase" class="accent-text"></p>
+          <p id="runWeekGoal" class="muted"></p>
+          <div class="meta-row">
+            <span class="pill" id="runWeekDates">1 – 7 Ene</span>
+            <span class="pill" id="runWeekKm">Volumen: 8-9 km</span>
+            <span class="pill" id="runWeekMeta">Sin lesiones</span>
+          </div>
+        </div>
+
+        <!-- Personalized Garmin Zones -->
+        <div class="card">
+          <div class="card-header-row">
+            <h3>Tus zonas de reinicio (progresivas)</h3>
+            <span class="badge">Meta: llegar entero</span>
+          </div>
+          <div id="runZonesList" class="meal-list"></div>
+        </div>
+
+        <!-- Built-in Run Stopwatch -->
+        <div class="card timer-card">
+          <div class="timer-top">
+            <div>
+              <span class="label">CRONÓMETRO DE CARRERA / CACO</span>
+              <div class="timer-display" id="runStopwatchDisplay">00:00:00</div>
+            </div>
+            <div class="timer-controls">
+              <button class="btn btn-sm btn-primary" id="runSwToggle">Start</button>
+              <button class="btn btn-sm btn-ghost" id="runSwLap">Vuelta</button>
+              <button class="btn btn-sm btn-ghost" id="runSwReset">Reset</button>
+            </div>
+          </div>
+          <div id="runLapsList" class="laps-list"></div>
+        </div>
+
+        <div id="runSessionsList" class="stack"></div>
+      </section>
+
+      <!-- TAB 4: NUTRICIÓN -->
+      <section id="tab-nutrition" class="tab-panel">
+        <!-- Selector Sexo y Objetivo Nutricional -->
+        <div class="card">
+          <div class="card-header-row" style="margin-bottom:8px;">
+            <span class="label" style="margin:0;">TU PERFIL Y OBJETIVO</span>
+            <span class="badge" id="nutriGoalBadge">Perder grasa</span>
+          </div>
+          <div class="segmented" id="sexSelector" style="margin-bottom:10px;">
+            <button class="seg-btn active" data-sex="male">♂ Hombre</button>
+            <button class="seg-btn" data-sex="female">♀ Mujer</button>
+          </div>
+          <select id="nutriGoalSelect" class="select-input">
+            <option value="cut">🔥 Perder grasa (déficit calórico)</option>
+            <option value="recomp">💪 Ganar músculo limpio (recomposición)</option>
+            <option value="maintain">⚖️ Mantener peso y rendimiento</option>
+            <option value="bulk">🚀 Volumen (ganar masa muscular)</option>
+          </select>
+        </div>
+
+        <div class="card hero-nutrition">
+          <span class="label" id="nutriHeroLabel">TU PLAN CALÓRICO PARA BAJAR DE PESO</span>
+          <div class="kcal-big">
+            <span id="nutriTargetKcal">2450</span>
+            <small>kcal / día</small>
+          </div>
+          <p class="muted" id="nutriSummaryText">Calculado para 33 años, 190 cm y 109 kg.</p>
+
+          <div class="macro-bars">
+            <div class="macro-item">
+              <div class="macro-head"><span>Proteína (músculo y saciedad)</span><strong id="macroP">190 g</strong></div>
+              <div class="bar"><div class="bar-fill bar-p" id="barFillP" style="width: 31%"></div></div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-head"><span>Carbohidratos (energía y rendimiento)</span><strong id="macroC">255 g</strong></div>
+              <div class="bar"><div class="bar-fill bar-c" id="barFillC" style="width: 42%"></div></div>
+            </div>
+            <div class="macro-item">
+              <div class="macro-head"><span>Grasas saludables (salud hormonal)</span><strong id="macroG">75 g</strong></div>
+              <div class="bar"><div class="bar-fill bar-g" id="barFillG" style="width: 27%"></div></div>
+            </div>
+          </div>
+
+          <div class="nutri-mini-grid">
+            <div>
+              <span class="label">Metabolismo Basal</span>
+              <strong id="nutriBmr">2118 kcal</strong>
+            </div>
+            <div>
+              <span class="label">Mantenimiento</span>
+              <strong id="nutriTdee">3177 kcal</strong>
+            </div>
+            <div>
+              <span class="label">Agua diaria</span>
+              <strong id="nutriWater">3.5 L</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adjustable Intensity -->
+        <div class="card" id="nutriPaceCard">
+          <h3 id="nutriPaceTitle">Ajuste de ritmo</h3>
+          <div class="segmented" id="deficitSelector">
+            <button class="seg-btn" data-pace="mild">Suave</button>
+            <button class="seg-btn active" data-pace="ideal">Ideal</button>
+            <button class="seg-btn" data-pace="intense">Intenso</button>
+          </div>
+          <p class="muted small-note" id="nutriPaceNote"></p>
+        </div>
+
+        <!-- Example Day Menu -->
+        <div class="card">
+          <h3 id="nutriMenuTitle">Ejemplo de reparto diario</h3>
+          <div class="meal-list" id="nutriMealList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROGRESO -->
+      <section id="tab-progress" class="tab-panel">
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Registro de peso · Meta −12 kg</h2>
+            <span class="badge" id="weightGoalBadge">0.0 / 12 kg</span>
+          </div>
+          <p class="muted">Pésate 1-2 veces por semana en ayunas. Al guardar, tus calorías se recalcularán solas.</p>
+          <div class="goal-progress-wrap" id="weightGoalWrap">
+            <div class="macro-head">
+              <span id="weightGoalStartLbl">Inicio: 112.0 kg</span>
+              <strong id="weightGoalTargetLbl">Meta: 100.0 kg</strong>
+            </div>
+            <div class="bar"><div class="bar-fill bar-p" id="weightGoalBar" style="width: 0%"></div></div>
+          </div>
+          <div class="input-row">
+            <input type="number" step="0.1" id="weightInput" placeholder="Tu peso hoy (ej. 114.5)" inputmode="decimal" />
+            <button class="btn btn-primary" id="saveWeightBtn">Guardar kg</button>
+          </div>
+          <button class="btn btn-ghost btn-sm btn-block" id="resetJan1Btn" type="button" style="margin-bottom:12px;">
+            🎯 Fijar peso actual como inicio 1 Ene (Meta −12 kg · Sem 1)
+          </button>
+          <div class="chart-box" id="weightChartBox"></div>
+          <div id="weightHistoryList" class="history-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Evolución Running 10K (Garmin)</h2>
+          <div class="stats-grid" style="margin-bottom:10px;">
+            <div class="stat-card">
+              <span class="stat-label">Km en el plan</span>
+              <strong class="stat-value accent-amber" id="totalPlanKm">0.0 km</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Último ritmo</span>
+              <strong class="stat-value accent" id="lastRunPace">7:01 /km</strong>
+            </div>
+          </div>
+          <div id="runHistoryList" class="history-list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Resumen de constancia</h2>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Sesiones Gym</span>
+              <strong class="stat-value accent" id="totalGymDone">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Sesiones Running</span>
+              <strong class="stat-value accent-amber" id="totalRunDone">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Tu cuenta en la nube</h2>
+          <div class="account-box">
+            <div>
+              <strong id="accountNameDisplay">Modo local</strong>
+              <span class="muted" id="accountEmailDisplay" style="display:block;margin:2px 0 0;">Sin sincronizar en la nube</span>
+            </div>
+            <span class="badge" id="cloudSyncBadge">Local</span>
+          </div>
+          <div class="backup-row" style="margin-top:10px;">
+            <button class="btn btn-ghost btn-sm" id="syncNowBtn" type="button">☁️ Sincronizar</button>
+            <button class="btn btn-ghost btn-sm" id="logoutBtn" type="button">Cerrar sesión</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Configuración del perfil</h2>
+          <div class="form-grid">
+            <label>
+              <span>Sexo (fórmula kcal)</span>
+              <select id="cfgSex" class="select-input">
+                <option value="male">Hombre</option>
+                <option value="female">Mujer</option>
+              </select>
+            </label>
+            <label>
+              <span>Objetivo nutricional</span>
+              <select id="cfgNutriGoal" class="select-input">
+                <option value="cut">Perder grasa</option>
+                <option value="recomp">Ganar músculo limpio</option>
+                <option value="maintain">Mantener peso</option>
+                <option value="bulk">Volumen</option>
+              </select>
+            </label>
+            <label>
+              <span>Objetivo Running</span>
+              <select id="cfgRunGoal" class="select-input">
+                <option value="10k">Plan 10K Febrero (8 sem · progresivo)</option>
+                <option value="5k">Plan 5K Suave (10 sem)</option>
+                <option value="21k">Media Maratón 21K (10 sem)</option>
+                <option value="none">Solo Gimnasio</option>
+              </select>
+            </label>
+            <label>
+              <span>Fecha carrera</span>
+              <input type="date" id="cfgRaceDate" />
+            </label>
+            <label>
+              <span>Edad (años)</span>
+              <input type="number" id="cfgAge" />
+            </label>
+            <label>
+              <span>Altura (cm)</span>
+              <input type="number" id="cfgHeight" />
+            </label>
+            <label>
+              <span>Peso objetivo (kg)</span>
+              <input type="number" id="cfgTargetWeight" step="0.5" />
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" id="saveProfileBtn" style="margin-top: 12px;">Guardar perfil</button>
+          <div class="backup-row">
+            <button class="btn btn-ghost btn-sm" id="exportDataBtn">Exportar copia</button>
+            <label class="btn btn-ghost btn-sm file-btn">
+              Importar copia
+              <input type="file" id="importDataInput" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Exercise Image Modal -->
+  <div id="exModal" class="ex-modal hidden" role="dialog" aria-modal="true">
+    <div class="ex-modal-card">
+      <div class="card-header-row">
+        <h3 id="exModalTitle" style="margin:0;">Ejercicio</h3>
+        <button class="icon-btn" id="exModalClose" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="exModalSvg" class="ex-modal-svg"></div>
+      <p id="exModalTip" class="muted" style="margin-bottom:0;"></p>
+    </div>
+  </div>
+
+  <script src="./illustrations.js"></script>
+  <script src="./data.js"></script>
+  <script src="./templates.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

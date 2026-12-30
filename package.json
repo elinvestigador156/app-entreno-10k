@@ -1,0 +1,11 @@
+{
+  "name": "ruta-10k-ppl-app",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^8.0.0",
+    "@netlify/functions": "^5.2.0",
+    "@netlify/identity": "^1.0.0"
+  }
+}
