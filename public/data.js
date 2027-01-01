@@ -1,28 +1,31 @@
-// Datos personalizados de Cristóbal · Reinicio 1 de Enero → 10K Febrero (8 semanas) + Meta -12 kg
-// Enfoque Gym: PPL 3 días protegiendo lumbar/rodillas + refuerzo en Glúteo, Espalda baja/Lumbares, Tríceps y Antebrazos
+// Datos personalizados de Cristóbal · Reinicio 1 de Enero 2027 → 10K 17 Febrero (7 semanas · Meta 6:00/km)
+// Peso actual: 110 kg · Calorías fijadas: 2400 kcal · Días de Running NO seguidos: Viernes, Domingo y Miércoles
 
 const DEFAULT_PROFILE = {
   age: 33,
   heightCm: 190,
-  weightKg: 112,
-  startWeightKg: 112,
-  targetWeightKg: 100, // Meta -12 kg desde el peso de arranque del 1 de enero
+  weightKg: 110,
+  startWeightKg: 110,
+  targetWeightKg: 98,  // Meta -12 kg desde los 110 kg de arranque hoy 1 de enero
   sex: 'male',
   activityFactor: 1.48,
-  deficitKcal: 600,     // Déficit sostenible (~0.5 - 0.75 kg/semana)
-  raceDate: '2027-02-21',
-  currentWeek: 1
+  deficitKcal: 750,
+  customKcal: 2400,    // Objetivo fijado por Cristóbal en 2400 kcal/día de momento
+  startDate: '2027-01-01',
+  raceDate: '2027-02-17',
+  currentWeek: 1,
+  planVersion: '2027-01-01-10k-feb17'
 };
 
-// Horario semanal optimizado: Domingo (Gym LEGS) -> Lunes (Run 1) -> alternando hasta Sábado (Descanso Activo)
+// Horario semanal empezando HOY Viernes 1 de enero · Días de correr NUNCA seguidos: VIE · DOM · MIÉ
 const WEEKLY_SCHEDULE = [
-  { dayIndex: 0, short: 'DOM', name: 'Domingo',   type: 'gym',  key: 'legs', title: 'Gym · LEGS (Glúteo, Pierna y Lumbar)', subtitle: 'Glúteo + escudo rodilla/tobillo/espalda baja' },
-  { dayIndex: 1, short: 'LUN', name: 'Lunes',     type: 'run',  key: 'run1', title: 'Running · Base Muy Suave', subtitle: 'Progresivo sin dolor · Plan B si molesta' },
+  { dayIndex: 5, short: 'VIE', name: 'Viernes',   type: 'run',  key: 'run1', title: 'Running · Series / Velocidad', subtitle: 'Series 100-200 m y chispa (48h hasta Dom)' },
+  { dayIndex: 6, short: 'SÁB', name: 'Sábado',    type: 'rest', key: 'rest', title: 'Descanso Activo & Movilidad', subtitle: 'Cero impacto · Caminata suave + rutina anti-rigidez' },
+  { dayIndex: 0, short: 'DOM', name: 'Domingo',   type: 'run',  key: 'run2', title: 'Running · Fondo / Tirada Larga', subtitle: 'Base aeróbica 10K (72h hasta Mié)' },
+  { dayIndex: 1, short: 'LUN', name: 'Lunes',     type: 'gym',  key: 'legs', title: 'Gym · LEGS (Glúteo, Pierna y Lumbar)', subtitle: 'Glúteo + escudo rodilla/tobillo/espalda baja' },
   { dayIndex: 2, short: 'MAR', name: 'Martes',    type: 'gym',  key: 'push', title: 'Gym · PUSH (Empuje + Doble Tríceps)', subtitle: 'Pecho, hombro, doble tríceps y core lumbar' },
-  { dayIndex: 3, short: 'MIÉ', name: 'Miércoles', type: 'run',  key: 'run2', title: 'Running · Control / Progresión', subtitle: 'Bloques cómodos para recuperar base' },
-  { dayIndex: 4, short: 'JUE', name: 'Jueves',    type: 'gym',  key: 'pull', title: 'Gym · PULL (Espalda, Antebrazo y Lumbar)', subtitle: 'Tirón seguro + agarre + refuerzo espalda baja' },
-  { dayIndex: 5, short: 'VIE', name: 'Viernes',   type: 'run',  key: 'run3', title: 'Running · Salida Larga Progresiva', subtitle: 'Sumar tiempo suave sin machacar articulaciones' },
-  { dayIndex: 6, short: 'SÁB', name: 'Sábado',    type: 'rest', key: 'rest', title: 'Descanso Activo & Movilidad', subtitle: 'Caminata suave 30-45 min + rutina anti-rigidez' }
+  { dayIndex: 3, short: 'MIÉ', name: 'Miércoles', type: 'run',  key: 'run3', title: 'Running · Ritmo 6:00 / Progresivo', subtitle: 'Bloques a ritmo objetivo 10K (48h hasta Vie)' },
+  { dayIndex: 4, short: 'JUE', name: 'Jueves',    type: 'gym',  key: 'pull', title: 'Gym · PULL (Espalda, Antebrazo y Lumbar)', subtitle: 'Tirón seguro + agarre + refuerzo espalda baja' }
 ];
 
 // Rutina PPL personalizada de Cristóbal (3 días · 50-60 min)
@@ -31,7 +34,7 @@ const GYM_ROUTINES = {
   legs: {
     id: 'legs',
     short: 'LEGS',
-    dayShort: 'Dom',
+    dayShort: 'Lun',
     name: 'LEGS · Glúteo, Lumbar y Antilesiones',
     focus: 'Glúteo mayor/medio, Espalda baja segura, Isquios y Tobillos/Rodillas',
     duration: '50-55 min',
@@ -296,349 +299,307 @@ const MOBILITY_ROUTINE = [
   { id: 'mob_calf',  title: 'Estiramiento gemelo + sóleo (30s por lado)',  detail: 'Primero pierna estirada y luego rodilla doblada en pared. Protege Aquiles y rodillas.' }
 ];
 
-// Zonas de Running realistas para el reinicio del 1 de enero (sin forzar articulaciones)
+// Zonas de Running personalizadas para Cristóbal (110 kg → bajando a 2400 kcal · Objetivo 10K el 17 Feb a 6:00/km)
 const RUNNING_ZONES = [
-  { name: 'CaCo / Muy Suave (Z1-Z2)', pace: '7:15 - 8:00 /km', hr: '< 148 ppm', desc: 'Semanas 1-3: quema grasa, cero dolor en rodillas/espinillas y poder hablar cómodo' },
-  { name: 'Rodaje Aeróbico (Zona 2)', pace: '6:45 - 7:15 /km', hr: '148 - 156 ppm', desc: 'Recuperar tu base aeróbica (tienes VO₂ 45 en memoria) sin sobrecargar lumbares' },
-  { name: 'Ritmo 10K Febrero (Progresivo)', pace: '6:15 - 6:40 /km', hr: '156 - 165 ppm', desc: 'Objetivo inteligente: llegar entero y mejorar tu 1:10 con cabeza (ajustaremos al bajar peso)' }
+  { name: 'Series Cortas 100m / 200m (Chispa segura)', pace: '5:15 - 5:50 /km', hr: 'RPE 7/10', desc: '100m en 31-34s · 200m en 1:04-1:10. Zancada ágil y controlada, NUNCA sprint al 100% para proteger isquios y rodillas con 110 kg.' },
+  { name: 'Ritmo Objetivo 10K (Meta 60 min)', pace: '5:58 - 6:05 /km', hr: '158 - 168 ppm', desc: 'Ritmo clave del 17 de febrero. Bajar 5-6 kg con 2400 kcal te regala ~15-20 seg/km extra de eficiencia.' },
+  { name: 'Rodaje Aeróbico / Tirada Larga (Zona 2)', pace: '6:35 - 7:05 /km', hr: '< 154 ppm', desc: 'Base aeróbica y quema de grasa sin castigar rodillas, espinillas ni espalda baja.' }
 ];
 
-// Plan 10K Febrero · Reinicio Progresivo Sin Lesiones (8 semanas exactas: 1 Ene → 21 Feb 2027)
-// Diseñado tras parón de 2-3 semanas + peso extra + dolor lumbar/rodillas/espinillas.
-// Incluye Plan B sin impacto en cada sesión para no perder cardio ni quema de grasa si un día duele algo.
+// Plan 10K · 17 Febrero 2027 (7 semanas exactas: Viernes 1 Ene → Miércoles 17 Feb)
+// Días fijos de Running NUNCA seguidos: VIERNES (Sesión 1) · DOMINGO (Sesión 2) · MIÉRCOLES (Sesión 3)
+// Empieza HOY Viernes 1 de enero con series de 100m y 200m al ritmo óptimo para 110 kg buscando 6:00/km.
 const RUNNING_PLAN = [
   {
     week: 1,
-    dates: '1 – 7 Ene',
-    phase: 'Semana 1 · Desoxidar el cuerpo (cero dolor)',
-    goal: 'Volver al movimiento sin impacto brusco. Quitar rigidez y avisar a rodillas, tobillos y lumbares de que volvemos.',
-    totalEstKm: '8 - 9 km',
+    dates: 'Vie 1 – Jue 7 Ene',
+    phase: 'Semana 1 · Arranque con Series 100m/200m + Base',
+    goal: 'Empezar hoy 1 de enero con chispa controlada (100m/200m) y reactivar piernas y pulmones sin sobrecargar rodillas.',
+    totalEstKm: '11.5 - 12.5 km',
     sessions: {
       run1: {
-        title: 'CaCo Muy Suave · 6× (1m trote + 2m andar)',
-        type: 'Reinicio articular',
-        rpe: 'Muy fácil (RPE 4/10) · Pulso < 148 ppm',
-        warmup: '5 min caminar rápido + movilidad de tobillos, cadera y 6 Bird-Dog',
-        main: '6 bloques de: 1 min trote MUY suave (pasos cortos y silenciosos) + 2 min caminando vivo. Aunque sientas que puedes correr más, respeta los descansos esta semana.',
-        cooldown: '5 min caminar suave + estirar gemelos e isquios',
-        planB: 'Si hoy duele rodilla, espinilla o lumbar (>4/10): 30 min caminata inclinada en cinta (8-10% a 4.5-5 km/h) o elíptica suave.',
-        estMinutes: 28,
-        estKm: 2.6
+        title: 'HOY 1 ENE · Series 6×100 m + 4×200 m',
+        type: 'Velocidad controlada (110 kg)',
+        rpe: '100m en 31-34s (5:15-5:40/km) · 200m en 1:06-1:12 (5:30-6:00/km)',
+        warmup: '4 min caminar vivo + movilidad de tobillos/cadera + 10 puentes de glúteo + 4 min trote muy suave (~7:15/km)',
+        main: 'BLOQUE 1: 6 × 100 m fluidos en 31–34 seg (rápido pero SIN sprint máximo) con 60 seg caminando tras cada uno.\nPAUSA: 2 min caminando.\nBLOQUE 2: 4 × 200 m en 1:06–1:12 (pasos cortos y silenciosos) con 1:30 caminando tras cada uno.',
+        cooldown: '6 min caminar suave + estirar gemelos, sóleo e isquios',
+        planB: 'Si hoy molesta rodilla, espinilla o lumbar (>4/10): cambia las series por 25 min bici estática con 6×30s ágiles o cinta inclinada al 8-10%.',
+        estMinutes: 34,
+        estKm: 3.5
       },
       run2: {
-        title: 'CaCo Suave · 6× (1:30 trote + 2m andar)',
-        type: 'Adaptación tendones',
-        rpe: 'Fácil (RPE 4-5/10) · Pulso < 150 ppm',
-        warmup: '5 min caminar + movilidad tobillos/gemelos',
-        main: '6 bloques de: 1 min 30 seg trote muy cómodo + 2 min caminar rápido. Postura alta, abdomen ligeramente activado para proteger lumbares.',
-        cooldown: '5 min caminar + estiramiento suave',
-        planB: 'Si notas sobrecarga: 30 min bici estática o elíptica manteniendo pulso en 130-145 ppm.',
-        estMinutes: 31,
-        estKm: 3.0
+        title: 'Rodaje Aeróbico Base · 4 km suaves',
+        type: 'Base Zona 2 (Domingo)',
+        rpe: '6:45 - 7:05 /km · Pulso < 154 ppm (RPE 5/10)',
+        warmup: '5 min caminar rápido + movilidad de tobillos y 6 Bird-Dog',
+        main: '4 km continuos a ritmo cómodo donde puedas hablar frases enteras. Si en el km 2 notas tensión en espinillas o lumbar, camina 1 min y completa los otros 2 km.',
+        cooldown: '5 min caminar + estirar gemelos y cadera',
+        planB: 'Si notas piernas muy cargadas del sábado: haz 3×(8 min trote suave + 1:30 caminar) o 35 min elíptica/bici Zona 2.',
+        estMinutes: 38,
+        estKm: 4.0
       },
       run3: {
-        title: 'Salida Base · 7× (2m trote + 2m andar)',
-        type: 'Resistencia inicial',
-        rpe: 'Fácil (RPE 5/10) · Pulso < 150 ppm',
-        warmup: '5 min caminar + 10 puentes de glúteo antes de salir',
-        main: '7 bloques de: 2 min trote suave + 2 min caminar vivo (28 min totales). Busca pisada blanda y cadencia corta.',
-        cooldown: '5 min caminar + gemelos y cadera',
-        planB: 'Si hay dolor punzante: 35 min caminata rápida por terreno llano o cinta inclinada suave.',
-        estMinutes: 38,
-        estKm: 3.4
+        title: 'Series 8×200 m · Economía de carrera',
+        type: 'Ritmo ágil (Miércoles)',
+        rpe: '200m en 1:05 - 1:10 (5:25 - 5:50 /km) · RPE 7/10',
+        warmup: '5 min caminar + 5 min trote muy suave (~7:15/km)',
+        main: '8 × 200 m a 1:05–1:10 cada uno (controlando el ritmo desde el primero, sin ahogarte) con 1:30 caminando de recuperación entre series.',
+        cooldown: '6 min caminar/trote muy suave + estirar gemelos',
+        planB: 'Si notas sobrecarga articular: haz solo 5×200 m muy sueltos o 30 min cinta inclinada suave.',
+        estMinutes: 36,
+        estKm: 4.2
       }
     }
   },
   {
     week: 2,
-    dates: '8 – 14 Ene',
-    phase: 'Semana 2 · Despertar aeróbico',
-    goal: 'Alargar los tramos de trote suave a 3-4 min mientras el cuerpo suelta la rigidez y baja el primer peso.',
-    totalEstKm: '11 - 12 km',
+    dates: 'Vie 8 – Jue 14 Ene',
+    phase: 'Semana 2 · Chispa 200m + Primer Fondo 5.5K',
+    goal: 'Subir a 10×200 m limpios, consolidar 5.5 km seguidos y probar los primeros 400 m exactos a 6:00/km.',
+    totalEstKm: '14.5 - 15.5 km',
     sessions: {
       run1: {
-        title: 'CaCo Progresivo · 5× (3m trote + 2m andar)',
-        type: 'Base suave',
-        rpe: '7:15 - 7:45 /km · Pulso < 150 ppm',
-        warmup: '5 min caminar + movilidad tobillos y cadera',
-        main: '5 bloques de: 3 min trote muy tranquilo + 2 min caminar. Debes poder decir frases enteras sin ahogarte.',
-        cooldown: '5 min caminar + estirar gemelos',
-        planB: 'Si hoy molesta algo: 35 min elíptica o caminata inclinada (8-10%).',
-        estMinutes: 35,
-        estKm: 3.5
+        title: 'Series 10×200 m · Ritmo fluido',
+        type: 'Velocidad económica (Viernes)',
+        rpe: '200m en 1:04 - 1:09 (5:20 - 5:45 /km) · Recup 1:15 andando',
+        warmup: '5 min caminar + movilidad tobillos + 6 min trote suave',
+        main: '10 × 200 m en 1:04–1:09 manteniendo postura alta y brazada corta. Descansa 1 min 15 seg caminando entre cada 200 m.',
+        cooldown: '6 min caminar + estirar gemelos e isquios',
+        planB: 'Si hoy duele algo: baja a 6×200 m o cambia por 35 min bici Zona 2.',
+        estMinutes: 40,
+        estKm: 4.5
       },
       run2: {
-        title: 'Bloques 4 min · 4× (4m trote + 2m andar)',
-        type: 'Adaptación aeróbica',
-        rpe: '7:10 - 7:40 /km · RPE 5/10',
-        warmup: '5 min caminar + 2×10 elevaciones de talón suaves',
-        main: '4 bloques de: 4 min trote suave continuo + 2 min caminar vivo. Mantén hombros relajados y zancada corta.',
-        cooldown: '5 min caminar + estirar',
-        planB: 'Si notas espinillas o lumbar cargados: cambia los 2 últimos bloques por caminar muy rápido.',
-        estMinutes: 34,
-        estKm: 3.6
+        title: 'Tirada Aeróbica · 5.5 km continuos',
+        type: 'Fondo 10K (Domingo)',
+        rpe: '6:40 - 7:00 /km · Pulso < 154 ppm',
+        warmup: '5 min caminar + 10 puentes de glúteo',
+        main: '5.5 km continuos cómodos. Concéntrate en pasos cortos y pisada blanda para ahorrar impacto a rodillas y espalda baja.',
+        cooldown: '5 min caminar + rutina anti-rigidez 6 min',
+        planB: 'Opción conservadora: 3 km trote + 1 min caminar + 2.5 km trote.',
+        estMinutes: 48,
+        estKm: 5.5
       },
       run3: {
-        title: 'Salida Larga CaCo · 5× (4m trote + 2m andar)',
-        type: 'Resistencia Base',
-        rpe: '7:15 - 7:45 /km · Pulso < 152 ppm',
-        warmup: '5 min caminar + movilidad',
-        main: '5 bloques de: 4 min trote cómodo + 2 min caminar (30 min de trabajo). Ya sumas 20 min reales corriendo sin forzar.',
-        cooldown: '5 min caminar + rutina anti-rigidez en casa',
-        planB: 'Si molesta rodilla: 40 min bici estática o elíptica en Zona 2.',
-        estMinutes: 40,
-        estKm: 4.3
+        title: 'Mixto 6:00/km · 4×400 m + 4×100 m',
+        type: 'Transición a ritmo 10K (Miércoles)',
+        rpe: '400m en 2:18-2:24 (5:45-6:00/km) · 100m en 31-33s',
+        warmup: '8 min trote muy suave (~7:10/km)',
+        main: '4 × 400 m clavando 2:18–2:24 con 2:00 caminando entre cada uno + 4 × 100 m alegres y sueltos (31–33s) con 1:00 caminando.',
+        cooldown: '6 min caminar + estirar',
+        planB: 'Si notas fatiga: haz solo los 4×400 m a 2:24-2:30 y termina caminando.',
+        estMinutes: 42,
+        estKm: 5.0
       }
     }
   },
   {
     week: 3,
-    dates: '15 – 21 Ene',
-    phase: 'Semana 3 · Primeros bloques continuos',
-    goal: 'Pasar de CaCo corto a correr 8-10-20 min seguidos muy suave, aprovechando tu memoria aeróbica.',
-    totalEstKm: '13 - 14 km',
+    dates: 'Vie 15 – Jue 21 Ene',
+    phase: 'Semana 3 · Sostener 6:00/km en Bloques',
+    goal: 'Alargar las series hasta 400 m y 800 m a ritmo objetivo 6:00/km y llevar el fondo del domingo a 7 km.',
+    totalEstKm: '17.5 - 18.5 km',
     sessions: {
       run1: {
-        title: 'Bloques 7 min · 3× (7m trote + 2m andar)',
-        type: 'Transición continua',
-        rpe: '7:05 - 7:30 /km · Pulso < 152 ppm',
-        warmup: '5 min caminar rápido + movilidad tobillos',
-        main: '3 bloques de: 7 min trote suave + 2 min caminar. Frena si ves que el pulso pasa de 155.',
-        cooldown: '5 min caminar + gemelos',
-        planB: 'Si notas sobrecarga: haz 4×(4 min trote + 2 min andar) o 35 min elíptica.',
-        estMinutes: 37,
-        estKm: 4.0
+        title: 'Escalera · 4×200 m + 4×400 m',
+        type: 'Calidad mixta (Viernes)',
+        rpe: '200m en 1:04-1:08 · 400m en 2:18-2:24 (5:45-6:00/km)',
+        warmup: '8 min trote suave + movilidad tobillos/cadera',
+        main: '4 × 200 m (1:04–1:08, recup 1:15 andando) + 2 min caminar + 4 × 400 m (2:18–2:24, recup 1:45 andando).',
+        cooldown: '6 min caminar + estirar gemelos',
+        planB: 'Si molesta lumbar o rodilla: 35 min elíptica/bici con 6×1 min ágil.',
+        estMinutes: 44,
+        estKm: 5.2
       },
       run2: {
-        title: 'Bloques 10 min · 2× (10m trote + 2:30 andar)',
-        type: 'Control aeróbico',
-        rpe: '7:00 - 7:25 /km · RPE 5/10',
-        warmup: '5 min caminar + movilidad cadera',
-        main: '2 bloques de 10 min de trote suave y constante con 2:30 caminando en medio. Concéntrate en no encoger el torso al cansarte.',
-        cooldown: '5 min caminar + estirar',
-        planB: 'Si molesta rodilla/espinilla: 35 min cinta inclinada al 10% o bici suave.',
-        estMinutes: 33,
-        estKm: 4.2
+        title: 'Tirada Larga · 7 km cómodos',
+        type: 'Resistencia 10K (Domingo)',
+        rpe: '6:35 - 6:55 /km · Pulso ~152 ppm',
+        warmup: '5 min caminar rápido + 10 puentes de glúteo',
+        main: '7 km continuos a ritmo tranquilo y constante. Si quieres cuidar más las articulaciones, camina 45 seg al pasar el km 4 y sigue.',
+        cooldown: '6 min caminar + estirar gemelos y cadera',
+        planB: 'Si notas sobrecarga: 5.5 km suaves o 45 min bici estática Zona 2.',
+        estMinutes: 58,
+        estKm: 7.0
       },
       run3: {
-        title: 'Hito · 22 min continuos suaves (+ pausa opcional)',
-        type: 'Resistencia Base',
-        rpe: '7:05 - 7:30 /km · Pulso ~150 ppm',
-        warmup: '5 min caminar rápido',
-        main: '22 min continuos a ritmo muy cómodo. Si en el minuto 12 notas cualquier tensión en lumbar o rodilla, camina 1 min y termina los 10 min restantes.',
-        cooldown: '5 min caminar + estirar gemelos e isquios',
-        planB: 'Opción conservadora: 12 min trote + 2 min caminar + 10 min trote.',
-        estMinutes: 35,
-        estKm: 5.0
+        title: 'Bloques 6:00/km · 4×800 m',
+        type: 'Ritmo Objetivo 10K (Miércoles)',
+        rpe: '800m en 4:45 - 4:52 (5:55 - 6:05 /km) · Recup 2:00 andando',
+        warmup: '8 min trote muy suave (~7:05/km)',
+        main: '4 bloques de 800 m exactamente a ritmo de 6:00/km (4:48 por bloque) con 2 min caminando entre bloques. Busca regularidad total.',
+        cooldown: '6 min trote suave/caminar',
+        planB: 'Si hoy hay molestias: haz 3×800 m a 6:15/km o 4.5 km suaves.',
+        estMinutes: 46,
+        estKm: 6.0
       }
     }
   },
   {
     week: 4,
-    dates: '22 – 28 Ene',
-    phase: 'Semana 4 · Consolidar 5K + Descarga articular',
-    goal: 'Asentar 5 km continuos cómodos sin subir demasiado el volumen para que tendones y rodillas asimilen el mes.',
-    totalEstKm: '12.5 - 14 km',
+    dates: 'Vie 22 – Jue 28 Ene',
+    phase: 'Semana 4 · Asimilación Articular + Test 5K',
+    goal: 'Bajar ligeramente la carga del domingo para blindar tendones y hacer un 5K progresivo controlado para medir mejoras (ya con ~3 kg menos).',
+    totalEstKm: '16 - 17 km',
     sessions: {
       run1: {
-        title: 'Rodaje Suave · 24 min (~3.5 km)',
-        type: 'Base Zona 2',
-        rpe: '7:00 - 7:20 /km · Muy cómodo',
-        warmup: '5 min caminar + movilidad',
-        main: '24 min de trote continuo muy fácil. Notarás el pulso más bajo que en la semana 1.',
-        cooldown: '5 min caminar + estirar',
-        planB: 'Si estás cargado del gym: 30 min caminata inclinada o bici suave.',
-        estMinutes: 34,
-        estKm: 3.5
+        title: 'Chispa Técnica · 8×200 m',
+        type: 'Descarga rápida (Viernes)',
+        rpe: '200m en 1:03 - 1:07 (5:15 - 5:35 /km) · Recup 1:15 andando',
+        warmup: '8 min trote suave + movilidad',
+        main: '8 × 200 m muy limpios y sueltos sin forzar. Notarás mucho más fácil el ritmo con el peso ya bajando.',
+        cooldown: '6 min caminar + estirar',
+        planB: 'Si estás cansado del gym: 30 min bici suave Zona 2.',
+        estMinutes: 38,
+        estKm: 4.5
       },
       run2: {
-        title: 'Progresivo Suave · 4 km',
-        type: 'Control de ritmo',
-        rpe: 'De 7:20 → 6:45 /km (sin apretar)',
+        title: 'Rodaje Descarga · 6 km muy suaves',
+        type: 'Recuperación articular (Domingo)',
+        rpe: '6:40 - 6:55 /km · Pulso < 150 ppm',
         warmup: '5 min caminar',
-        main: '2 km muy suaves (~7:20/km) + 1.5 km cómodos (~7:00/km) + últimos 500 m alegres (~6:40/km).',
-        cooldown: '5 min caminar + gemelos',
-        planB: 'Si hoy hay molestias: haz los 4 km enteros muy suaves o cambia a elíptica 35 min.',
-        estMinutes: 38,
-        estKm: 4.0
+        main: '6 km facilísimos sin mirar el reloj. Esta semana asimila el cuerpo para el empujón final hacia el 17 de febrero.',
+        cooldown: '5 min caminar + rutina anti-rigidez',
+        planB: '40 min bici estática o elíptica suave.',
+        estMinutes: 50,
+        estKm: 6.0
       },
       run3: {
-        title: 'Tirada Continua · 5 km cómodos',
-        type: 'Hito 5K',
-        rpe: '6:55 - 7:15 /km · Pulso < 154 ppm',
-        warmup: '5 min caminar + movilidad',
-        main: '5 km seguidos disfrutando. Termina con sensación de poder haber corrido 1-2 km más.',
-        cooldown: '5 min caminar + estiramientos completos',
-        planB: 'Si notas fatiga articular: 2.5 km trote + 1 min andar + 2.5 km trote.',
-        estMinutes: 45,
-        estKm: 5.0
+        title: 'Test 5K Progresivo · Sensaciones 6:00/km',
+        type: 'Test intermedio (Miércoles)',
+        rpe: 'Km 1-2: 6:20 · Km 3-4: 6:05 · Km 5: 5:55 (sin agonizar)',
+        warmup: '6 min caminar/trote suave + 2 rectas de 80m',
+        main: '5 km continuos empezando conservador (6:20/km) y acabando el último km por debajo de 6:00/km. Guarda tus datos Garmin aquí para ver tu salto real.',
+        cooldown: '6 min caminar + estirar bien',
+        planB: 'Si hoy hay molestias: haz 5 km suaves a 6:45/km sin apretar.',
+        estMinutes: 43,
+        estKm: 6.2
       }
     }
   },
   {
     week: 5,
-    dates: '29 Ene – 4 Feb',
-    phase: 'Semana 5 · Construir fondo + primera chispa',
-    goal: 'Subir la tirada larga hacia 6.5 km y meter cambios de ritmo muy cortos para despertar zancada sin machacar.',
-    totalEstKm: '16 - 17 km',
+    dates: 'Vie 29 Ene – Jue 4 Feb',
+    phase: 'Semana 5 · Series de 1 km a 6:00/km + Fondo 8.5K',
+    goal: 'Dominar el ritmo de 6:00/km durante kilómetros completos y subir la resistencia de domingo a 8.5 km.',
+    totalEstKm: '21 - 22 km',
     sessions: {
       run1: {
-        title: 'Rodaje Suave Zona 2 · 4.5 km',
-        type: 'Base Aeróbica',
-        rpe: '6:55 - 7:15 /km · Pulso < 152 ppm',
-        warmup: '5 min caminar + movilidad',
-        main: '4.5 km continuos muy controlados. Recupera piernas del gym del domingo.',
-        cooldown: '5 min caminar + gemelos',
-        planB: 'Si hoy hay sobrecarga: 35 min elíptica o bici en Zona 2.',
-        estMinutes: 41,
-        estKm: 4.5
+        title: 'Series 5×1 km · Ritmo 6:00/km',
+        type: 'Específico 10K (Viernes)',
+        rpe: '5:55 - 6:05 /km · Recup 2:15 andando/trote muy suave',
+        warmup: '8 min trote muy suave + movilidad',
+        main: '5 bloques de 1 km clavados a 6:00/km (5:55–6:05) con 2:15 caminando entre cada km. Es el entrenamiento estrella para bajar a 60 min.',
+        cooldown: '6 min caminar + estirar gemelos',
+        planB: 'Si notas sobrecarga: haz 4×1 km a 6:10/km o cambia por 40 min bici con cambios.',
+        estMinutes: 52,
+        estKm: 7.0
       },
       run2: {
-        title: 'Fartlek Suave · 5× (1m alegre + 2m muy suave)',
-        type: 'Activación segura',
-        rpe: 'Alegre: 6:10 - 6:25 /km · Recup: caminar/trote 7:30',
-        warmup: '10 min trote muy suave (~7:20/km)',
-        main: '5 bloques de: 1 min a ritmo alegre controlado (sin esprintar) + 2 min trotando muy suave o caminando.',
-        cooldown: '8 min trote/caminar + estirar',
-        planB: 'Si hoy duele rodilla o espinilla: salta el fartlek y haz 4 km muy suaves o 35 min bici.',
-        estMinutes: 35,
-        estKm: 5.0
+        title: 'Tirada Larga · 8.5 km cómodos',
+        type: 'Fondo 10K (Domingo)',
+        rpe: '6:30 - 6:50 /km · Pulso < 155 ppm',
+        warmup: '5 min caminar + 10 puentes de glúteo',
+        main: '8.5 km constantes. Prueba ya las zapatillas, calcetines y desayuno que usarás el 17 de febrero. Puedes caminar 45 seg al km 5 si lo prefieres.',
+        cooldown: '7 min caminar + rutina anti-rigidez',
+        planB: 'Si aparece molestia a mitad: para en 6.5–7 km sin forzar.',
+        estMinutes: 66,
+        estKm: 8.5
       },
       run3: {
-        title: 'Tirada Larga · 6.5 km suaves',
-        type: 'Resistencia 10K',
-        rpe: '6:55 - 7:15 /km · Pulso ~152 ppm',
-        warmup: '5 min caminar + puentes de glúteo',
-        main: '6.5 km continuos suaves. Si quieres cuidar aún más las articulaciones, camina 45 seg al llegar al km 3.5 y sigue.',
-        cooldown: '5 min caminar + rutina anti-rigidez',
-        planB: 'Opción sin impacto si duele algo: 45 min caminata rápida inclinada o elíptica.',
-        estMinutes: 55,
-        estKm: 6.5
+        title: 'Tempo 6K · 3 km seguidos a 6:00/km',
+        type: 'Resistencia al ritmo (Miércoles)',
+        rpe: '2 km a 6:35 + 3 km seguidos a 6:00-6:08 + 1 km suave',
+        warmup: '5 min caminar + movilidad',
+        main: '2 km de entrada suave (6:35/km) → enlaza 3 km seguidos en 6:00–6:08/km sin parar → 1 km final soltando piernas.',
+        cooldown: '5 min caminar + estirar',
+        planB: 'Si estás cansado: haz 6 km enteros suaves a 6:40/km.',
+        estMinutes: 48,
+        estKm: 6.0
       }
     }
   },
   {
     week: 6,
-    dates: '5 – 11 Feb',
-    phase: 'Semana 6 · Pico seguro pre-carrera',
-    goal: 'Tu semana más completa: probar bloques a ritmo de carrera y llegar a 8.5 km cómodos para tener el 10K en el bolsillo.',
-    totalEstKm: '19 - 20 km',
+    dates: 'Vie 5 – Jue 11 Feb',
+    phase: 'Semana 6 · Pico Específico Pre-Carrera',
+    goal: 'Tu semana cumbre (ya con ~5 kg menos): 3×2 km a ritmo objetivo y tirada pico de 9.5 km para llegar el 17 de febrero con el 10K en el bolsillo.',
+    totalEstKm: '22 - 23 km',
     sessions: {
       run1: {
-        title: 'Rodaje Suave Zona 2 · 5 km',
-        type: 'Base Aeróbica',
-        rpe: '6:50 - 7:10 /km · Pulso < 152 ppm',
-        warmup: '5 min caminar + movilidad',
-        main: '5 km cómodos con pasos cortos y buena postura.',
-        cooldown: '5 min caminar + gemelos',
-        planB: 'Si notas piernas pesadas: 40 min bici estática suave.',
-        estMinutes: 45,
-        estKm: 5.0
+        title: 'Bloques Específicos · 3×2 km a 6:00/km',
+        type: 'Simulación 10K (Viernes)',
+        rpe: '5:58 - 6:08 /km (12:00-12:15 cada 2 km) · Recup 2:30',
+        warmup: '8 min trote suave + movilidad',
+        main: '3 bloques de 2 km a ritmo exacto de carrera (6:00/km) descansando 2:30 caminando entre bloques. Si clavas esto, estás listo para luchar los 60 min.',
+        cooldown: '6 min caminar + gemelos',
+        planB: 'Si hoy molesta algo: haz 2×2 km + 1 km suave.',
+        estMinutes: 55,
+        estKm: 8.0
       },
       run2: {
-        title: 'Bloques Ritmo 10K · 3×1.5 km',
-        type: 'Ritmo Carrera',
-        rpe: '6:20 - 6:35 /km (o sensaciones RPE 6.5/10)',
-        warmup: '8 min trote muy suave',
-        main: '3 bloques de 1.5 km a tu ritmo realista de 10K + 2:30 caminando/trote muy suave entre bloques.',
-        cooldown: '6 min caminar/trote suave',
-        planB: 'Si hoy molesta algo: haz solo 2×1.5 km o rodaje suave de 4.5 km.',
-        estMinutes: 48,
-        estKm: 6.0
+        title: 'Tirada Larga Pico · 9.5 km (últimos 1.5 km a 6:05)',
+        type: 'Resistencia Pico (Domingo)',
+        rpe: '8 km a 6:30-6:45/km + 1.5 km finales a 6:05/km',
+        warmup: '5 min caminar',
+        main: '9.5 km totales: 8 km muy cómodos guardando fuerzas y acelera con control a 6:05/km en los últimos 1.5 km para enseñar al cuerpo a acabar fuerte.',
+        cooldown: '8 min caminar + estiramiento completo',
+        planB: 'Si notas piernas cargadas: haz 8 km suaves sin apretar al final.',
+        estMinutes: 72,
+        estKm: 9.5
       },
       run3: {
-        title: 'Tirada Larga Pico · 8.5 km suaves',
-        type: 'Resistencia Pico',
-        rpe: '6:50 - 7:10 /km · Pulso < 155 ppm',
-        warmup: '5 min caminar',
-        main: '8.5 km tranquilos (prueba ya zapatillas, ropa y desayuno del día 21). Puedes caminar 1 min en el km 5 para llegar fresco sin sobrecargar lumbares.',
-        cooldown: '8 min caminar + estirar bien',
-        planB: 'Si molesta rodilla a mitad: para en 6.5-7 km; con eso ya tienes fondo suficiente para el 10K.',
-        estMinutes: 68,
-        estKm: 8.5
+        title: 'Chispa Final · 6×200 m + 2 km suaves',
+        type: 'Velocidad fresca (Miércoles)',
+        rpe: '200m en 1:02 - 1:06 (5:10 - 5:30 /km) · Recup 1:30',
+        warmup: '8 min trote suave',
+        main: '6 × 200 m rápidos y súper fluidos (1:02–1:06) con 1:30 caminando + 2 km finales muy suaves a 6:35/km.',
+        cooldown: '5 min caminar',
+        planB: '30 min bici suave Zona 2.',
+        estMinutes: 40,
+        estKm: 5.2
       }
     }
   },
   {
     week: 7,
-    dates: '12 – 18 Feb',
-    phase: 'Semana 7 · Asimilación y confianza',
-    goal: 'Bajar volumen un 15-20% para que desaparezca cualquier fatiga y fijar tu ritmo exacto de salida para el domingo 21.',
-    totalEstKm: '15.5 - 16.5 km',
+    dates: 'Vie 12 – Mié 17 Feb',
+    phase: 'Semana 7 · SEMANA DE CARRERA · 10K 17 FEBRERO',
+    goal: 'Descargar fatiga por completo (en gym haz piernas al 50% o descansa desde el domingo), llenar depósitos y volar el miércoles 17 de febrero a por 6:00/km.',
+    totalEstKm: '17 km (incluye 10K)',
     sessions: {
       run1: {
-        title: 'Rodaje Suave · 4.5 km',
-        type: 'Descarga',
-        rpe: '6:50 - 7:10 /km · Muy fácil',
+        title: 'Tapering · 4 km suaves + 4×100 m alegres',
+        type: 'Activación (Viernes 12 Feb)',
+        rpe: '4 km a 6:35/km + 4×100m en 31-33s (recup 1:15)',
         warmup: '5 min caminar + movilidad',
-        main: '4.5 km relajados soltando piernas tras la tirada larga.',
-        cooldown: '5 min caminar',
-        planB: 'Si estás fatigado: 30 min caminata rápida + 10 min movilidad.',
-        estMinutes: 40,
+        main: '4 km muy fáciles + 4 rectas de 100 m sueltas (sin fatigar). NOTA GYM: elimina Pierna B del sábado o haz solo 20 min bici suave + movilidad.',
+        cooldown: '5 min caminar + estirar',
+        planB: '25 min caminata rápida + movilidad.',
+        estMinutes: 35,
         estKm: 4.5
       },
       run2: {
-        title: 'Ensayo Ritmo · 4×1 km cómodos',
-        type: 'Ritmo 10K',
-        rpe: '6:15 - 6:35 /km · Sensación de control total',
-        warmup: '8 min trote suave',
-        main: '4 bloques de 1 km exactos al ritmo con el que vas a salir el día 21 + 2 min caminando entre cada km. Debes terminar con ganas de más.',
-        cooldown: '6 min trote/caminar',
-        planB: 'Si hoy hay molestias: cambia por 4 km muy suaves.',
-        estMinutes: 43,
-        estKm: 5.5
-      },
-      run3: {
-        title: 'Rodaje Medio · 6 km suaves',
-        type: 'Descarga pre-carrera',
-        rpe: '6:50 - 7:10 /km',
-        warmup: '5 min caminar',
-        main: '6 km cómodos para mantener chispa sin cansar piernas. Prioriza sueño (7-8 h) e hidratación esta semana.',
-        cooldown: '5 min caminar + rutina anti-rigidez',
-        planB: 'Si notas cualquier tirón: 35 min bici suave y descanso.',
-        estMinutes: 50,
-        estKm: 6.0
-      }
-    }
-  },
-  {
-    week: 8,
-    dates: '19 – 21 Feb',
-    phase: 'Semana 8 · SEMANA DE CARRERA · 10K FEBRERO',
-    goal: 'Piernas ligeras, cero dolor y carrera inteligente: salir conservador, disfrutar y mejorar tu 1:10 con salud.',
-    totalEstKm: '14 km (incluye 10K)',
-    sessions: {
-      run1: {
-        title: 'Soltura · 3.5 km muy suaves + 3 rectas',
-        type: 'Tapering',
-        rpe: '7:00 /km + 3 aceleraciones suaves de 15 seg',
+        title: 'Soltura Corta · 3 km facilísimos',
+        type: 'Descarga final (Domingo 14 Feb)',
+        rpe: '6:40 - 7:00 /km · Cero desgaste',
         warmup: '5 min caminar + movilidad',
-        main: '3.5 km facilísimos + 3 rectas progresivas de 15 seg (sin esprintar). NOTA GYM: esta semana haz LEGS al 50% de series y peso ligero para llegar volando.',
-        cooldown: '5 min caminar + estirar',
-        planB: 'Si notas piernas cargadas: solo 25 min caminata rápida + movilidad.',
-        estMinutes: 32,
-        estKm: 3.5
-      },
-      run2: {
-        title: 'Activación sin impacto · 20 min caminar + movilidad',
-        type: 'Descanso activo',
-        rpe: 'Muy suave · Cero desgaste',
-        warmup: 'Movilidad completa de tobillos, cadera y lumbar',
-        main: 'Solo 20 min de caminata tranquila + tu rutina anti-rigidez de 6 min. Prepara dorsal, ropa, hidratación y cena normal rica en carbohidratos.',
-        cooldown: 'Estiramientos suaves y a dormir pronto',
-        planB: 'Descanso total si lo prefieres.',
-        estMinutes: 26,
-        estKm: 1.5
+        main: 'Solo 3 km muy suaves para soltar piernas. Lunes 15 y Martes 16: descanso de piernas, duerme 8 h, bebe 3.5-4 L de agua y sube carbohidratos el martes.',
+        cooldown: '5 min caminar + rutina anti-rigidez',
+        planB: '20 min caminata tranquila + movilidad.',
+        estMinutes: 28,
+        estKm: 3.0
       },
       run3: {
-        title: 'DÍA DE CARRERA · ¡10K FEBRERO (21 FEB)!',
-        type: 'CARRERA 10K',
-        rpe: 'Km 1-3: 6:45-6:55 · Km 4-7: 6:25-6:35 · Km 8-10: ¡todo lo que quede!',
-        warmup: '10 min caminar + 3 min trote muy suave + movilidad de tobillos y glúteo',
-        main: 'No caigas en la trampa de salir rápido con la adrenalina. Clava 3 km conservadores para cuidar lumbares y gemelos, entra en ritmo cómodo del 4 al 7, y aprieta en los últimos 2-3 km si el cuerpo responde. ¡A por esa meta y a seguir hacia tus -12 kg!',
-        cooldown: '10 min caminar + agua/electrolitos + buena comida con proteína y carbohidratos',
-        planB: 'Si aparece molestia fuerte en carrera: camina 30-45 seg en el avituallamiento y sigue disfrutando hasta meta.',
-        estMinutes: 65,
+        title: '🏁 DÍA DE CARRERA · ¡10K 17 FEBRERO (META 6:00/km)!',
+        type: 'CARRERA 10K · MIÉRCOLES 17 FEB',
+        rpe: 'Km 1-3: 6:08-6:12 · Km 4-7: 5:58-6:02 · Km 8-10: 5:48-5:56',
+        warmup: '8 min caminar + 4 min trote muy suave + 2 rectas de 60 m + movilidad tobillos/glúteo',
+        main: 'ESTRATEGIA SUB-60 MIN (6:00/km):\n• Km 1–3: controla la adrenalina y clava 6:08–6:12/km (guardar piernas aquí vale oro).\n• Km 4–7: entra en crucero a 6:00/km exactos.\n• Km 8–10: suelta todo lo que quede (5:50–5:55/km) y cruza la meta reventando tu marca anterior de 1:10.',
+        cooldown: '10 min caminar + agua/electrolitos + buena comida alta en proteína y carbohidratos',
+        planB: 'Si en algún km notas fatiga extra: mantén 6:15–6:20/km, respira hondo y disfruta tu mejora enorme.',
+        estMinutes: 60,
         estKm: 10.0
       }
     }

@@ -111,6 +111,7 @@
             </div>
           </div>
           <div class="week-strip" id="weekStrip"></div>
+          <div class="run-days-banner" id="todayRunDaysBanner">🏃 Días de Running (no seguidos): <strong>VIERNES · DOMINGO · MIÉRCOLES</strong></div>
         </div>
 
         <!-- Today's Focus Card -->
@@ -284,11 +285,23 @@
             <span class="badge" id="runGoalBadge">10K</span>
           </div>
           <select id="runGoalSelect" class="select-input">
-            <option value="10k">Plan 10K Febrero · Reinicio Progresivo (8 sem)</option>
+            <option value="10k">Plan 10K · 17 Feb · Meta 6:00/km (7 sem)</option>
             <option value="5k">Plan 5K Suave (10 semanas · 3 días/sem)</option>
             <option value="21k">Media Maratón · 21K (10 semanas · 3 días/sem)</option>
             <option value="none">Solo Gimnasio (sin plan de running)</option>
           </select>
+        </div>
+
+        <!-- Calendario clarísimo de días fijos de Running (NUNCA seguidos) -->
+        <div class="card" id="runDaysScheduleCard">
+          <div class="card-header-row" style="margin-bottom:8px;">
+            <span class="label" style="margin:0;">📅 TUS DÍAS DE RUNNING (NO SEGUIDOS)</span>
+            <span class="badge">48–72 h descanso</span>
+          </div>
+          <div class="run-days-strip" id="runDaysStrip"></div>
+          <p class="muted small-note" id="runDaysNote" style="margin:8px 0 0;">
+            Corres <strong>Viernes, Domingo y Miércoles</strong> (nunca dos días seguidos) para proteger rodillas, espinillas y lumbares con 110 kg.
+          </p>
         </div>
 
         <!-- Semáforo Running (mismo estado del día) -->
@@ -329,8 +342,8 @@
         <!-- Personalized Garmin Zones -->
         <div class="card">
           <div class="card-header-row">
-            <h3>Tus zonas de reinicio (progresivas)</h3>
-            <span class="badge">Meta: llegar entero</span>
+            <h3>Tus ritmos (110 kg · Meta 6:00/km)</h3>
+            <span class="badge">17 Feb · 10K</span>
           </div>
           <div id="runZonesList" class="meal-list"></div>
         </div>
@@ -413,10 +426,18 @@
           </div>
         </div>
 
-        <!-- Adjustable Intensity -->
+        <!-- Adjustable Intensity + Manual Fixed Kcal (2400 kcal) -->
         <div class="card" id="nutriPaceCard">
-          <h3 id="nutriPaceTitle">Ajuste de ritmo</h3>
-          <div class="segmented" id="deficitSelector">
+          <div class="card-header-row" style="margin-bottom:8px;">
+            <h3 id="nutriPaceTitle" style="margin:0;">Calorías objetivo (Manual / Automático)</h3>
+            <span class="badge" id="nutriModeBadge">Fijado: 2400 kcal</span>
+          </div>
+          <div class="kcal-manual-row">
+            <input type="number" id="customKcalInput" min="1400" max="4500" step="50" placeholder="2400" inputmode="numeric" />
+            <button class="btn btn-primary btn-sm" id="saveCustomKcalBtn" type="button">Fijar kcal</button>
+            <button class="btn btn-ghost btn-sm" id="autoKcalBtn" type="button">Auto</button>
+          </div>
+          <div class="segmented" id="deficitSelector" style="margin-top:10px;">
             <button class="seg-btn" data-pace="mild">Suave</button>
             <button class="seg-btn active" data-pace="ideal">Ideal</button>
             <button class="seg-btn" data-pace="intense">Intenso</button>
@@ -451,7 +472,7 @@
             <button class="btn btn-primary" id="saveWeightBtn">Guardar kg</button>
           </div>
           <button class="btn btn-ghost btn-sm btn-block" id="resetJan1Btn" type="button" style="margin-bottom:12px;">
-            🎯 Fijar peso actual como inicio 1 Ene (Meta −12 kg · Sem 1)
+            🔄 Reiniciar ciclo a hoy (110 kg · 2400 kcal · Sem 1 · 10K 17 Feb)
           </button>
           <div class="chart-box" id="weightChartBox"></div>
           <div id="weightHistoryList" class="history-list"></div>
@@ -523,7 +544,7 @@
             <label>
               <span>Objetivo Running</span>
               <select id="cfgRunGoal" class="select-input">
-                <option value="10k">Plan 10K Febrero (8 sem · progresivo)</option>
+                <option value="10k">Plan 10K · 17 Feb · 6:00/km (7 sem)</option>
                 <option value="5k">Plan 5K Suave (10 sem)</option>
                 <option value="21k">Media Maratón 21K (10 sem)</option>
                 <option value="none">Solo Gimnasio</option>

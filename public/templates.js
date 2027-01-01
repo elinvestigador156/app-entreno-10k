@@ -4,18 +4,18 @@ const GYM_PROGRAMS = {
   ppl: {
     id: 'ppl',
     name: 'Plan Cristóbal · PPL Refuerzo (3 días)',
-    desc: 'PPL a medida: refuerza Glúteo, Espalda baja/Lumbar, Tríceps y Antebrazos mientras cuida rodillas y tobillos para el 10K.',
+    desc: 'PPL a medida: refuerza Glúteo, Espalda baja/Lumbar, Tríceps y Antebrazos en Lun, Mar y Jue dejando libres Viernes, Domingo y Miércoles para correr.',
     daysOrder: ['legs', 'push', 'pull'],
-    dayMap: { legs: 0, push: 2, pull: 4 }, // Dom, Mar, Jue (respeta horario original de Cristóbal)
+    dayMap: { legs: 1, push: 2, pull: 4 }, // Lun, Mar, Jue -> Running libre Vie, Dom, Mié (no seguidos)
     routines: null // usa GYM_ROUTINES de data.js
   },
 
   upper_lower: {
     id: 'upper_lower',
     name: 'Torso / Pierna Pro · Refuerzo + Bici Z2 (4 días)',
-    desc: 'Frecuencia 2 completa (45-50 min pesas + 20 min bici Zona 2). Refuerzo específico de Glúteos, Antebrazos y Lumbares seguras sin machacar rodillas ni el agarre antes del RDL.',
+    desc: 'Frecuencia 2 completa (45-50 min pesas + 20 min bici Zona 2) en Lun, Mar, Jue y Sáb para dejar SIEMPRE libres Viernes, Domingo y Miércoles para correr (nunca seguidos).',
     daysOrder: ['torso_a', 'pierna_a', 'torso_b', 'pierna_b'],
-    dayMap: { torso_a: 1, pierna_a: 2, torso_b: 4, pierna_b: 5 }, // Lun, Mar, Jue, Vie
+    dayMap: { torso_a: 1, pierna_a: 2, torso_b: 4, pierna_b: 6 }, // Lun, Mar, Jue, Sáb -> Running fijo Vie, Dom, Mié!
     routines: {
       torso_a: {
         id: 'torso_a', short: 'Torso A', dayShort: 'Lun',
@@ -71,7 +71,7 @@ const GYM_PROGRAMS = {
         ]
       },
       pierna_b: {
-        id: 'pierna_b', short: 'Pierna B', dayShort: 'Vie',
+        id: 'pierna_b', short: 'Pierna B', dayShort: 'Sáb',
         name: 'PIERNA B · Cadena Posterior, Glúteo, Agarre + Bici Z2',
         focus: 'RDL seguro, Glúteo completo, Cuádriceps, Sóleo, Lumbar McGill y Agarre + 20 min Bici Z2',
         duration: '48-50 min pesas + 20 min bici Z2',

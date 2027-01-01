@@ -1,15 +1,17 @@
 // Lógica principal de Entreno & Running (Multi-usuario + Multi-rutina + Nube Netlify)
 const STORAGE_KEY = 'ruta_10k_ppl_state_v1';
+const PLAN_VERSION = '2027-01-01-10k-feb17';
 
 const DAILY_HABITS = [
-  { id: 'water', text: 'Beber 3 - 3.5 L de agua' },
-  { id: 'protein', text: 'Cumplir objetivo de proteína' },
+  { id: 'water', text: 'Beber 3.5 - 4 L de agua' },
+  { id: 'protein', text: 'Cumplir objetivo de proteína (~195 g)' },
   { id: 'sleep', text: 'Dormir 7 - 8 horas (recuperación articular)' },
   { id: 'steps', text: 'Estirar gemelos / movilidad 5 min' }
 ];
 
 let currentUser = null; // { id, email, fullName } o null (modo local)
 let cloudSyncTimer = null;
+let pendingCloudMigrationPush = false;
 
 function getStorageKey() {
   return currentUser && currentUser.id ? `ruta_10k_user_${currentUser.id}` : STORAGE_KEY;
@@ -17,7 +19,7 @@ function getStorageKey() {
 
 function getEmptyState(customProfile) {
   return {
-    profile: { gymProgram: 'ppl', runGoal: '10k', sex: 'male', nutritionGoal: 'cut', nutritionPace: 'ideal', ...DEFAULT_PROFILE, ...(customProfile || {}) },
+    profile: { gymProgram: 'upper_lower', runGoal: '10k', sex: 'male', nutritionGoal: 'cut', nutritionPace: 'ideal', ...DEFAULT_PROFILE, ...(customProfile || {}) },
     weightsLog: [{ date: todayKey(), kg: (customProfile && customProfile.weightKg) || DEFAULT_PROFILE.weightKg }],
     gymWeights: {},
     gymHistory: {},
@@ -37,8 +39,52 @@ function getEmptyState(customProfile) {
 
 function normalizeState(parsed) {
   if (!parsed || typeof parsed !== 'object') return getEmptyState();
+  const prevProfile = parsed.profile || {};
+  const needsResetJan1 = prevProfile.planVersion !== PLAN_VERSION;
+
+  if (needsResetJan1) {
+    pendingCloudMigrationPush = true;
+    const keepGymProg = prevProfile.gymProgram || 'upper_lower';
+    const startW = DEFAULT_PROFILE.weightKg; // 110 kg
+    return {
+      profile: {
+        ...DEFAULT_PROFILE,
+        age: prevProfile.age || DEFAULT_PROFILE.age,
+        heightCm: prevProfile.heightCm || DEFAULT_PROFILE.heightCm,
+        sex: prevProfile.sex || 'male',
+        gymProgram: keepGymProg,
+        runGoal: '10k',
+        nutritionGoal: 'cut',
+        nutritionPace: 'ideal',
+        weightKg: startW,
+        startWeightKg: startW,
+        targetWeightKg: DEFAULT_PROFILE.targetWeightKg,
+        customKcal: DEFAULT_PROFILE.customKcal, // 2400 kcal
+        startDate: '2027-01-01',
+        raceDate: DEFAULT_PROFILE.raceDate,     // 2027-02-17
+        currentWeek: 1,
+        planVersion: PLAN_VERSION
+      },
+      // Reinicio limpio de días a HOY 1 Ene conservando sus pesos de máquinas y ejercicios propios
+      weightsLog: [{ date: todayKey(), kg: startW }],
+      gymWeights: parsed.gymWeights || {},
+      gymHistory: {},
+      exerciseSetCounts: parsed.exerciseSetCounts || {},
+      customExercises: parsed.customExercises || {},
+      sessionVolumes: {},
+      gymChecks: {},
+      completedDays: {},
+      completedRuns: {},
+      runLogs: {},
+      exerciseVariants: parsed.exerciseVariants || {},
+      readiness: {},
+      habits: {},
+      mobility: {}
+    };
+  }
+
   return {
-    profile: { gymProgram: 'ppl', runGoal: '10k', sex: 'male', nutritionGoal: 'cut', nutritionPace: 'ideal', ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
+    profile: { gymProgram: 'upper_lower', runGoal: '10k', sex: 'male', nutritionGoal: 'cut', nutritionPace: 'ideal', ...DEFAULT_PROFILE, ...prevProfile },
     weightsLog: parsed.weightsLog || [{ date: todayKey(), kg: DEFAULT_PROFILE.weightKg }],
     gymWeights: parsed.gymWeights || {},
     gymHistory: parsed.gymHistory || {},
@@ -162,26 +208,45 @@ function getWeeklySchedule() {
     if (dIdx !== undefined) gymByDay[dIdx] = rKey;
   });
 
-  // Colocar 3 días de running en huecos libres si runGoal !== 'none'
+  // Días de running SIEMPRE NO SEGUIDOS: prioridad fija Viernes (5), Domingo (0), Miércoles (3)
   const runByDay = {};
   if (runGoal !== 'none') {
-    const freeDays = [1, 3, 5, 2, 4, 6, 0].filter((d) => gymByDay[d] === undefined);
+    const preferredNonConsecutive = [5, 0, 3]; // Vie (HOY 1 Ene), Dom, Mié -> mínimo 48-72h entre carreras
+    const freePreferred = preferredNonConsecutive.filter((d) => gymByDay[d] === undefined);
+    const chosen = [...freePreferred];
+    if (chosen.length < 3) {
+      // Buscar huecos sin que queden dos días seguidos si faltara alguno
+      const fallbackOrder = [5, 0, 3, 1, 4, 6, 2];
+      fallbackOrder.forEach((d) => {
+        if (chosen.length >= 3 || chosen.includes(d) || gymByDay[d] !== undefined) return;
+        const isAdjacent = chosen.some((c) => ((d - c + 7) % 7) === 1 || ((c - d + 7) % 7) === 1);
+        if (!isAdjacent) chosen.push(d);
+      });
+      // Si aún faltase (p.ej. Weider 5 días), usar los restantes no seguidos sobre días de menor impacto
+      [5, 0, 3].forEach((d) => {
+        if (chosen.length < 3 && !chosen.includes(d)) chosen.push(d);
+      });
+    }
     const runKeys = ['run1', 'run2', 'run3'];
+    // Ordenar para que Viernes sea siempre run1 (inicio de semana 1 Ene), Domingo run2 y Miércoles run3
+    const weekOrder = [5, 6, 0, 1, 2, 3, 4];
+    chosen.sort((a, b) => weekOrder.indexOf(a) - weekOrder.indexOf(b));
     runKeys.forEach((rk, i) => {
-      if (freeDays[i] !== undefined) runByDay[freeDays[i]] = rk;
+      if (chosen[i] !== undefined) runByDay[chosen[i]] = rk;
     });
   }
 
-  const orderIdx = [1, 2, 3, 4, 5, 6, 0]; // Lun..Dom
+  // Orden de la semana comenzando en VIERNES (inicio hoy 1 de Enero)
+  const orderIdx = [5, 6, 0, 1, 2, 3, 4]; // Vie, Sáb, Dom, Lun, Mar, Mié, Jue
   return orderIdx.map((dIdx) => {
     const base = dayMeta[dIdx];
+    if (runByDay[dIdx]) {
+      const rk = runByDay[dIdx];
+      return { ...base, type: 'run', key: rk, title: `Running ${runGoal.toUpperCase()}`, subtitle: 'Día fijo de carrera (no consecutivo)' };
+    }
     if (gymByDay[dIdx]) {
       const r = routinesMap[gymByDay[dIdx]];
       return { ...base, type: 'gym', key: r.id, title: r.name, subtitle: r.focus };
-    }
-    if (runByDay[dIdx]) {
-      const rk = runByDay[dIdx];
-      return { ...base, type: 'run', key: rk, title: `Running ${runGoal.toUpperCase()}`, subtitle: 'Sesión programada' };
     }
     return { ...base, type: 'rest', key: 'rest', title: 'Descanso Activo', subtitle: 'Caminata suave + movilidad' };
   });
@@ -246,9 +311,9 @@ function getWeeklyTrainingDaysCount() {
   }
 }
 
-// Cálculo nutricional Mifflin-St Jeor diferenciado por sexo, actividad real y objetivo
+// Cálculo nutricional Mifflin-St Jeor diferenciado por sexo, actividad real y soporte de calorías fijadas (ej. 2400 kcal)
 function calcNutrition(profile) {
-  const w = Number(profile.weightKg) || 109;
+  const w = Number(profile.weightKg) || 110;
   const h = Number(profile.heightCm) || 190;
   const a = Number(profile.age) || 33;
   const sex = profile.sex === 'female' ? 'female' : 'male';
@@ -269,18 +334,22 @@ function calcNutrition(profile) {
 
   const tdee = Math.round(bmr * actFactor);
   const paceOpts = getNutritionPaceOptions(goal, sex);
-  const deltaKcal = goal === 'maintain' ? 0 : paceOpts[pace].delta;
   const minKcal = sex === 'female' ? 1250 : 1550;
-  const targetKcal = Math.max(minKcal, tdee + deltaKcal);
 
-  // Macros adaptados por sexo y objetivo (con mínimo hormonal en grasas para mujeres)
+  const hasCustom = Number(profile.customKcal) >= minKcal && Number(profile.customKcal) <= 5000;
+  const targetKcal = hasCustom
+    ? Math.round(Number(profile.customKcal))
+    : Math.max(minKcal, tdee + (goal === 'maintain' ? 0 : paceOpts[pace].delta));
+  const deltaKcal = targetKcal - tdee;
+
+  // Macros adaptados por sexo, peso (110 kg) y objetivo
   const proteinPerKg = sex === 'female'
     ? ({ cut: 1.75, recomp: 1.9, maintain: 1.6, bulk: 1.7 }[goal])
-    : ({ cut: 1.75, recomp: 2.0, maintain: 1.7, bulk: 1.85 }[goal]);
+    : ({ cut: 1.77, recomp: 2.0, maintain: 1.7, bulk: 1.85 }[goal]);
 
   const fatPerKg = sex === 'female'
     ? ({ cut: 0.85, recomp: 0.9, maintain: 0.95, bulk: 1.0 }[goal])
-    : ({ cut: 0.70, recomp: 0.8, maintain: 0.85, bulk: 0.9 }[goal]);
+    : ({ cut: 0.62, recomp: 0.78, maintain: 0.85, bulk: 0.9 }[goal]);
 
   const minProt = sex === 'female' ? 65 : 90;
   const maxProt = sex === 'female' ? 165 : 220;
@@ -300,7 +369,7 @@ function calcNutrition(profile) {
   const waterBase = w * (sex === 'female' ? 0.031 : 0.033) + (runDays > 0 ? 0.3 : 0);
   const waterL = Math.min(4.5, Math.max(1.8, waterBase)).toFixed(1);
 
-  return { bmr, tdee, targetKcal, deltaKcal, proteinG, carbG, fatG, pctP, pctC, pctG, waterL, sex, goal, pace, gymDays, runDays, totalDays };
+  return { bmr, tdee, targetKcal, deltaKcal, hasCustom, proteinG, carbG, fatG, pctP, pctC, pctG, waterL, sex, goal, pace, gymDays, runDays, totalDays };
 }
 
 function daysUntilRace() {
@@ -357,14 +426,14 @@ function renderToday() {
   const routinesMap = getActiveRoutinesMap();
   const activeRunPlan = getActiveRunPlan();
 
-  // Week Strip
+  // Week Strip (resaltando los 3 días de Running en ámbar)
   const strip = document.getElementById('weekStrip');
   strip.innerHTML = '';
   schedule.forEach((d) => {
     const doneKey = `w${week}_d${d.dayIndex}`;
     const isDone = !!state.completedDays[doneKey] || (d.type === 'run' && !!state.completedRuns[`w${week}_${d.key}`]);
     const btn = document.createElement('button');
-    btn.className = `day-pill ${d.dayIndex === selectedDayIndex ? 'selected' : ''} ${isDone ? 'done' : ''}`;
+    btn.className = `day-pill ${d.type === 'run' ? 'is-run' : ''} ${d.dayIndex === selectedDayIndex ? 'selected' : ''} ${isDone ? 'done' : ''}`;
     const icon = d.type === 'gym' ? '🏋️' : d.type === 'run' ? '🏃' : '🧘';
     btn.innerHTML = `<span class="d-name">${d.short}</span><span class="d-icon">${icon}</span><span class="d-dot"></span>`;
     btn.addEventListener('click', () => {
@@ -373,6 +442,17 @@ function renderToday() {
     });
     strip.appendChild(btn);
   });
+
+  const runBanner = document.getElementById('todayRunDaysBanner');
+  if (runBanner) {
+    const runDaysNames = schedule.filter((d) => d.type === 'run').map((d) => d.name.toUpperCase());
+    if (runDaysNames.length) {
+      runBanner.style.display = '';
+      runBanner.innerHTML = `🏃 Días fijos de Running (no seguidos): <strong>${runDaysNames.join(' · ')}</strong>`;
+    } else {
+      runBanner.style.display = 'none';
+    }
+  }
 
   // Hero Card for Selected Day
   const dayObj = schedule.find((d) => d.dayIndex === selectedDayIndex) || schedule[0];
@@ -406,7 +486,7 @@ function renderToday() {
       <p class="muted">${sess.type} · ${sess.rpe}</p>
       <div class="run-block">
         <strong>Bloque principal</strong>
-        ${sess.main}
+        ${String(sess.main || '').replace(/\n/g, '<br>')}
       </div>
       <button class="btn btn-amber btn-block" id="startTodayRunBtn" style="margin-top:10px;">
         Ir al plan de carrera y cronómetro
@@ -901,9 +981,42 @@ function renderRun() {
   const runGoalSel = document.getElementById('runGoalSelect');
   if (runGoalSel) runGoalSel.value = runGoal;
   const runGoalBadge = document.getElementById('runGoalBadge');
-  if (runGoalBadge) runGoalBadge.textContent = runGoal === 'none' ? 'Solo Gym' : (runGoal === '10k' ? '10K · 8 sem' : runGoal.toUpperCase());
+  if (runGoalBadge) runGoalBadge.textContent = runGoal === 'none' ? 'Solo Gym' : (runGoal === '10k' ? '10K · 17 Feb' : runGoal.toUpperCase());
   const runPlanLbl = document.getElementById('runPlanHeaderLabel');
-  if (runPlanLbl) runPlanLbl.textContent = runGoal === 'none' ? 'MODO SOLO GIMNASIO' : `PLAN ${runGoal.toUpperCase()} · PROGRESIVO`;
+  if (runPlanLbl) runPlanLbl.textContent = runGoal === 'none' ? 'MODO SOLO GIMNASIO' : `PLAN ${runGoal.toUpperCase()} · META 6:00/KM`;
+
+  // Calendario visual clarísimo de los 3 días fijos de Running (NO seguidos)
+  const schedule = getWeeklySchedule();
+  const runScheduleCard = document.getElementById('runDaysScheduleCard');
+  const runDaysStrip = document.getElementById('runDaysStrip');
+  const runDaysNote = document.getElementById('runDaysNote');
+  if (runScheduleCard && runDaysStrip) {
+    if (!activePlan) {
+      runScheduleCard.style.display = 'none';
+    } else {
+      runScheduleCard.style.display = '';
+      const todayDow = new Date().getDay();
+      let runIdx = 0;
+      runDaysStrip.innerHTML = schedule.map((d) => {
+        const isRun = d.type === 'run';
+        const isToday = d.dayIndex === todayDow;
+        if (isRun) runIdx++;
+        const icon = isRun ? '🏃' : (d.type === 'gym' ? '🏋️' : '🧘');
+        const tag = isRun ? `CORRER ${runIdx}` : (d.type === 'gym' ? 'GYM' : 'DESC.');
+        return `
+          <div class="run-day-chip ${isRun ? 'is-run' : ''} ${isToday ? 'is-today' : ''}">
+            <span class="rd-name">${d.short}</span>
+            <span class="rd-icon">${icon}</span>
+            <span class="rd-tag">${tag}</span>
+          </div>
+        `;
+      }).join('');
+      const runNames = schedule.filter((d) => d.type === 'run').map((d) => d.name);
+      if (runDaysNote) {
+        runDaysNote.innerHTML = `Corres <strong>${runNames.join(', ')}</strong> (nunca dos días seguidos · 48–72 h entre salidas). Borde verde = <strong>HOY</strong>.`;
+      }
+    }
+  }
 
   const datesPill = document.getElementById('runWeekDates');
   const metaPill = document.getElementById('runWeekMeta');
@@ -938,7 +1051,7 @@ function renderRun() {
     }
   }
   if (metaPill) {
-    metaPill.textContent = runGoal === '10k' ? '10K Feb · Sin dolor' : `Meta ${runGoal.toUpperCase()}`;
+    metaPill.textContent = runGoal === '10k' ? 'Meta 6:00/km · 17 Feb' : `Meta ${runGoal.toUpperCase()}`;
   }
 
   // Zonas personalizadas
@@ -954,14 +1067,13 @@ function renderRun() {
 
   container.innerHTML = '';
 
-  const schedule = getWeeklySchedule();
   const runDays = schedule.filter((d) => d.type === 'run');
   const days = runDays.length
-    ? runDays.map((d, idx) => ({ key: d.key, dayLabel: `${d.name.toUpperCase()} · Sesión ${idx + 1}`, dayIdx: d.dayIndex }))
+    ? runDays.map((d, idx) => ({ key: d.key, dayLabel: `${d.name.toUpperCase()} · Sesión ${idx + 1} ${d.dayIndex === new Date().getDay() && week === 1 ? '(HOY)' : ''}`, dayIdx: d.dayIndex }))
     : [
-        { key: 'run1', dayLabel: 'LUNES · Sesión 1', dayIdx: 1 },
-        { key: 'run2', dayLabel: 'MIÉRCOLES · Sesión 2', dayIdx: 3 },
-        { key: 'run3', dayLabel: 'VIERNES · Sesión 3', dayIdx: 5 }
+        { key: 'run1', dayLabel: 'VIERNES · Sesión 1', dayIdx: 5 },
+        { key: 'run2', dayLabel: 'DOMINGO · Sesión 2', dayIdx: 0 },
+        { key: 'run3', dayLabel: 'MIÉRCOLES · Sesión 3', dayIdx: 3 }
       ];
 
   days.forEach(({ key, dayLabel, dayIdx }) => {
@@ -987,7 +1099,7 @@ function renderRun() {
       </div>
       <div class="run-block">
         <strong>Parte principal</strong>
-        ${s.main}
+        ${String(s.main || '').replace(/\n/g, '<br>')}
       </div>
       <div class="run-block">
         <strong>Vuelta a la calma</strong>
@@ -1140,13 +1252,25 @@ function renderNutrition() {
   document.getElementById('nutriTdee').textContent = `${n.tdee} kcal`;
   document.getElementById('nutriWater').textContent = `${n.waterL} L`;
 
-  // Pace buttons
+  // Pace buttons + Manual Fixed Kcal (2400 kcal)
   const paceCard = document.getElementById('nutriPaceCard');
   const paceTitle = document.getElementById('nutriPaceTitle');
   const paceNote = document.getElementById('nutriPaceNote');
+  const modeBadge = document.getElementById('nutriModeBadge');
+  const customIn = document.getElementById('customKcalInput');
   const paceOpts = getNutritionPaceOptions(n.goal, n.sex);
-  if (paceTitle) paceTitle.textContent = gm.paceTitle;
-  if (paceNote) paceNote.textContent = gm.note;
+  if (paceTitle) paceTitle.textContent = 'Calorías objetivo (Manual / Automático)';
+  if (modeBadge) modeBadge.textContent = n.hasCustom ? `Fijado: ${n.targetKcal} kcal` : 'Cálculo automático';
+  if (customIn && document.activeElement !== customIn) {
+    customIn.value = n.hasCustom ? n.targetKcal : '';
+    customIn.placeholder = String(n.targetKcal);
+  }
+  if (paceNote) {
+    const deficitTxt = n.deltaKcal < 0 ? `déficit real de ${Math.abs(n.deltaKcal)} kcal/día (~0.7–0.85 kg/sem)` : `+${n.deltaKcal} kcal/día`;
+    paceNote.textContent = n.hasCustom
+      ? `Calorías fijadas manualmente en ${n.targetKcal} kcal/día (${deficitTxt} para tus ${p.weightKg} kg). Pulsa «Auto» si prefieres volver al cálculo automático.`
+      : gm.note;
+  }
 
   const segWrap = document.getElementById('deficitSelector');
   if (segWrap) {
@@ -1154,7 +1278,7 @@ function renderNutrition() {
     segWrap.querySelectorAll('.seg-btn').forEach((btn) => {
       const key = btn.dataset.pace;
       if (paceOpts[key]) btn.textContent = paceOpts[key].label;
-      btn.classList.toggle('active', key === n.pace);
+      btn.classList.toggle('active', !n.hasCustom && key === n.pace);
     });
   }
   if (paceCard) paceCard.style.display = '';
@@ -1560,14 +1684,42 @@ function bindEvents() {
     });
   }
 
-  // Pace selector (Mild, Ideal, Intense)
+  // Manual Fixed Kcal (2400 kcal) & Auto buttons
+  const saveCustomKcalBtn = document.getElementById('saveCustomKcalBtn');
+  const autoKcalBtn = document.getElementById('autoKcalBtn');
+  if (saveCustomKcalBtn) {
+    saveCustomKcalBtn.addEventListener('click', () => {
+      const val = parseInt(document.getElementById('customKcalInput').value, 10);
+      if (isNaN(val) || val < 1400 || val > 5000) {
+        showToast('Introduce un valor entre 1400 y 5000 kcal');
+        return;
+      }
+      state.profile.customKcal = val;
+      saveState();
+      renderNutrition();
+      renderToday();
+      showToast(`Calorías fijadas en ${val} kcal/día`);
+    });
+  }
+  if (autoKcalBtn) {
+    autoKcalBtn.addEventListener('click', () => {
+      state.profile.customKcal = null;
+      saveState();
+      renderNutrition();
+      renderToday();
+      showToast('Cálculo automático activado');
+    });
+  }
+
+  // Pace selector (Mild, Ideal, Intense) -> vuelve a modo automático con ese ritmo
   document.querySelectorAll('#deficitSelector .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      state.profile.customKcal = null;
       state.profile.nutritionPace = btn.dataset.pace || 'ideal';
       saveState();
       renderNutrition();
       renderToday();
-      showToast('Ritmo calórico actualizado');
+      showToast('Ritmo calórico automático actualizado');
     });
   });
 
@@ -1589,33 +1741,36 @@ function bindEvents() {
     showToast(`Peso guardado: ${val} kg · Calorías recalculadas`);
   });
 
-  // Botón Reinicio 1 de Enero: fijar peso actual como inicio y meta = peso - 12 kg + Semana 1
+  // Botón Reinicio a HOY: limpia días/checks, fija 110 kg (o peso escrito), 2400 kcal, Semana 1 y 10K 17 Feb
   const resetJan1Btn = document.getElementById('resetJan1Btn');
   if (resetJan1Btn) {
     resetJan1Btn.addEventListener('click', () => {
       const typed = parseFloat(document.getElementById('weightInput').value);
-      const baseWeight = (!isNaN(typed) && typed >= 35 && typed <= 250) ? typed : Number(state.profile.weightKg);
-      if (isNaN(baseWeight) || baseWeight < 35) {
-        showToast('Introduce tu peso actual primero');
-        return;
-      }
+      const baseWeight = (!isNaN(typed) && typed >= 35 && typed <= 250) ? typed : 110;
       state.profile.weightKg = baseWeight;
       state.profile.startWeightKg = baseWeight;
       state.profile.targetWeightKg = Math.round((baseWeight - 12) * 10) / 10;
+      state.profile.customKcal = 2400;
       state.profile.currentWeek = 1;
-      state.profile.gymProgram = 'ppl';
+      state.profile.startDate = todayKey();
       state.profile.runGoal = '10k';
       state.profile.nutritionGoal = 'cut';
-      state.profile.raceDate = '2027-02-21';
+      state.profile.raceDate = '2027-02-17';
+      state.profile.planVersion = PLAN_VERSION;
 
-      const d = todayKey();
-      const existing = state.weightsLog.find((x) => x.date === d);
-      if (existing) existing.kg = baseWeight;
-      else state.weightsLog.push({ date: d, kg: baseWeight });
+      state.completedDays = {};
+      state.completedRuns = {};
+      state.runLogs = {};
+      state.gymChecks = {};
+      state.habits = {};
+      state.mobility = {};
+      state.weightsLog = [{ date: todayKey(), kg: baseWeight }];
+      selectedDayIndex = new Date().getDay();
+
       document.getElementById('weightInput').value = '';
       saveState();
       renderAll();
-      showToast(`Reinicio listo: ${baseWeight} → ${state.profile.targetWeightKg} kg (−12 kg) · Sem 1`);
+      showToast(`Ciclo reiniciado a HOY: ${baseWeight} kg · 2400 kcal · Sem 1 (10K 17 Feb)`);
     });
   }
 
@@ -1744,9 +1899,16 @@ async function enterAuthenticatedApp(user) {
   } catch (_) {}
 
   if (cloudState) {
+    pendingCloudMigrationPush = false;
     state = normalizeState(cloudState);
     localStorage.setItem(getStorageKey(), JSON.stringify(state));
-    setCloudBadge('☁️ Guardado');
+    if (pendingCloudMigrationPush) {
+      pendingCloudMigrationPush = false;
+      await pushStateToCloudNow();
+      showToast('Reinicio 1 Ene aplicado: 110 kg · 2400 kcal · 10K 17 Feb');
+    } else {
+      setCloudBadge('☁️ Guardado');
+    }
   } else {
     // Si es la primera vez en la nube, migrar datos locales previos del dispositivo (si existen)
     const legacyRaw = localStorage.getItem(STORAGE_KEY);

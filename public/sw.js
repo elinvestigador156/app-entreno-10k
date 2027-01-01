@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruta-10k-ppl-v16';
+const CACHE_NAME = 'ruta-10k-ppl-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -31,7 +31,16 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/.netlify/')) {
     return;
   }
+  // Network-first para recibir siempre al instante las actualizaciones en el móvil (con respaldo offline)
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.status === 200 && event.request.method === 'GET') {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
