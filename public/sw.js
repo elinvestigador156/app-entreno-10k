@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruta-10k-ppl-v20';
+const CACHE_NAME = 'ruta-10k-ppl-v21';
 const ASSETS = [
   './',
   './index.html',

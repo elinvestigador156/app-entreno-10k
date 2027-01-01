@@ -1351,11 +1351,18 @@ function renderProgress() {
   const accName = document.getElementById('accountNameDisplay');
   const accEmail = document.getElementById('accountEmailDisplay');
   const logoutBtn = document.getElementById('logoutBtn');
+  const syncNowBtn = document.getElementById('syncNowBtn');
+  const isStaticHost = typeof window !== 'undefined' && /github\.io$/i.test(window.location.hostname || '');
   if (accName && accEmail) {
     if (currentUser) {
       accName.textContent = currentUser.fullName || 'Mi cuenta';
       accEmail.textContent = currentUser.email || '';
       if (logoutBtn) logoutBtn.textContent = 'Cerrar sesión';
+    } else if (isStaticHost) {
+      accName.textContent = 'Guardado en este móvil (GitHub Pages)';
+      accEmail.textContent = '100% gratis · Usa «Exportar copia» abajo si cambias de móvil';
+      if (logoutBtn) logoutBtn.style.display = 'none';
+      if (syncNowBtn) syncNowBtn.style.display = 'none';
     } else {
       accName.textContent = 'Modo local (sin cuenta)';
       accEmail.textContent = 'Tus datos se guardan solo en este dispositivo';
@@ -1950,15 +1957,27 @@ async function enterAuthenticatedApp(user) {
 function enterLocalMode() {
   currentUser = null;
   localStorage.setItem('ruta_10k_offline_mode', '1');
+  const isStaticHost = typeof window !== 'undefined' && /github\.io$/i.test(window.location.hostname || '');
   state = loadState();
+  saveState();
   ensureValidSelectedPpl();
-  setCloudBadge('Local');
+  setCloudBadge(isStaticHost ? '📱 Móvil' : 'Local');
+  if (isStaticHost) {
+    const hLog = document.getElementById('headerLogoutBtn');
+    if (hLog) hLog.style.display = 'none';
+  }
   document.getElementById('authOverlay').classList.add('hidden');
   document.getElementById('appShell').style.display = 'flex';
   renderAll();
 }
 
 async function initAuth() {
+  // En GitHub Pages (100% gratis y sin backend de Netlify), entrar directo sin pantalla de login
+  if (typeof window !== 'undefined' && /github\.io$/i.test(window.location.hostname || '')) {
+    enterLocalMode();
+    return;
+  }
+
   let authMode = 'login';
   const tabs = document.querySelectorAll('#authModeTabs .seg-btn');
   const nameWrap = document.getElementById('authNameWrap');
