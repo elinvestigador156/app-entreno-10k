@@ -1,6 +1,6 @@
 // Lógica principal de Entreno & Running (Multi-usuario + Multi-rutina + Nube Netlify)
 const STORAGE_KEY = 'ruta_10k_ppl_state_v1';
-const PLAN_VERSION = '2027-01-01-10k-feb17';
+const PLAN_VERSION = '2027-01-01-10k-feb17-garmin';
 
 const DAILY_HABITS = [
   { id: 'water', text: 'Beber 3.5 - 4 L de agua' },
@@ -73,9 +73,17 @@ function normalizeState(parsed) {
       customExercises: parsed.customExercises || {},
       sessionVolumes: {},
       gymChecks: {},
-      completedDays: {},
-      completedRuns: {},
-      runLogs: {},
+      completedDays: { w1_d5: true },
+      completedRuns: { w1_run1: true },
+      runLogs: {
+        w1_run1: {
+          km: 2.65,
+          pace: '5:09 (series 4:12)',
+          hr: '142',
+          date: '2027-01-01',
+          title: 'S1 · Series 6×100m + 4×200m (Garmin)'
+        }
+      },
       exerciseVariants: parsed.exerciseVariants || {},
       readiness: {},
       habits: {},
