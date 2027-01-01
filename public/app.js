@@ -445,10 +445,13 @@ function renderToday() {
 
   const runBanner = document.getElementById('todayRunDaysBanner');
   if (runBanner) {
-    const runDaysNames = schedule.filter((d) => d.type === 'run').map((d) => d.name.toUpperCase());
+    const runTypeLabels = { run1: 'Series', run2: 'Zona 2', run3: 'Umbral' };
+    const runDaysNames = schedule
+      .filter((d) => d.type === 'run')
+      .map((d) => `${d.name.toUpperCase()} (${runTypeLabels[d.key] || 'Run'})`);
     if (runDaysNames.length) {
       runBanner.style.display = '';
-      runBanner.innerHTML = `🏃 Días fijos de Running (no seguidos): <strong>${runDaysNames.join(' · ')}</strong>`;
+      runBanner.innerHTML = `🏃 Running (no seguidos): <strong>${runDaysNames.join(' · ')}</strong>`;
     } else {
       runBanner.style.display = 'none';
     }
@@ -996,13 +999,13 @@ function renderRun() {
     } else {
       runScheduleCard.style.display = '';
       const todayDow = new Date().getDay();
-      let runIdx = 0;
+      const runTagMap = { run1: 'SERIES', run2: 'ZONA 2', run3: 'UMBRAL' };
+      const runIconMap = { run1: '⚡', run2: '🟢', run3: '🔥' };
       runDaysStrip.innerHTML = schedule.map((d) => {
         const isRun = d.type === 'run';
         const isToday = d.dayIndex === todayDow;
-        if (isRun) runIdx++;
-        const icon = isRun ? '🏃' : (d.type === 'gym' ? '🏋️' : '🧘');
-        const tag = isRun ? `CORRER ${runIdx}` : (d.type === 'gym' ? 'GYM' : 'DESC.');
+        const icon = isRun ? (runIconMap[d.key] || '🏃') : (d.type === 'gym' ? '🏋️' : '🧘');
+        const tag = isRun ? (runTagMap[d.key] || 'RUN') : (d.type === 'gym' ? 'GYM' : 'DESC.');
         return `
           <div class="run-day-chip ${isRun ? 'is-run' : ''} ${isToday ? 'is-today' : ''}">
             <span class="rd-name">${d.short}</span>
@@ -1011,9 +1014,11 @@ function renderRun() {
           </div>
         `;
       }).join('');
-      const runNames = schedule.filter((d) => d.type === 'run').map((d) => d.name);
+      const runDesc = schedule
+        .filter((d) => d.type === 'run')
+        .map((d) => `${d.name} (${runTagMap[d.key] || 'Run'})`);
       if (runDaysNote) {
-        runDaysNote.innerHTML = `Corres <strong>${runNames.join(', ')}</strong> (nunca dos días seguidos · 48–72 h entre salidas). Borde verde = <strong>HOY</strong>.`;
+        runDaysNote.innerHTML = `<strong>${runDesc.join(' · ')}</strong> — nunca dos días seguidos (48–72 h entre salidas). Borde verde = <strong>HOY</strong>.`;
       }
     }
   }
@@ -1068,12 +1073,13 @@ function renderRun() {
   container.innerHTML = '';
 
   const runDays = schedule.filter((d) => d.type === 'run');
+  const runCardType = { run1: '⚡ SERIES', run2: '🟢 ZONA 2', run3: '🔥 UMBRAL' };
   const days = runDays.length
-    ? runDays.map((d, idx) => ({ key: d.key, dayLabel: `${d.name.toUpperCase()} · Sesión ${idx + 1} ${d.dayIndex === new Date().getDay() && week === 1 ? '(HOY)' : ''}`, dayIdx: d.dayIndex }))
+    ? runDays.map((d) => ({ key: d.key, dayLabel: `${d.name.toUpperCase()} · ${runCardType[d.key] || 'RUNNING'}${d.dayIndex === new Date().getDay() && week === 1 ? ' (HOY)' : ''}`, dayIdx: d.dayIndex }))
     : [
-        { key: 'run1', dayLabel: 'VIERNES · Sesión 1', dayIdx: 5 },
-        { key: 'run2', dayLabel: 'DOMINGO · Sesión 2', dayIdx: 0 },
-        { key: 'run3', dayLabel: 'MIÉRCOLES · Sesión 3', dayIdx: 3 }
+        { key: 'run1', dayLabel: 'VIERNES · ⚡ SERIES', dayIdx: 5 },
+        { key: 'run2', dayLabel: 'DOMINGO · 🟢 ZONA 2', dayIdx: 0 },
+        { key: 'run3', dayLabel: 'MIÉRCOLES · 🔥 UMBRAL', dayIdx: 3 }
       ];
 
   days.forEach(({ key, dayLabel, dayIdx }) => {
