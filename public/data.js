@@ -299,11 +299,11 @@ const MOBILITY_ROUTINE = [
   { id: 'mob_calf',  title: 'Estiramiento gemelo + sóleo (30s por lado)',  detail: 'Primero pierna estirada y luego rodilla doblada en pared. Protege Aquiles y rodillas.' }
 ];
 
-// Zonas de Running calibradas a tu Garmin Forerunner 55 (datos reales 1 Ene 2027 · VO2 Max 45 · 110 kg)
+// Zonas de Running calibradas a tu Garmin Forerunner 55 (datos reales 1 Ene 2027 · VO2 Max 45 · 110 kg + gestión de deriva cardíaca min 10-15)
 const RUNNING_ZONES = [
-  { name: '⚡ Día de Series (Viernes)', pace: '4:30 - 5:15 /km', hr: 'RPE 7.5-8/10', desc: 'Calibrado tras tu entreno de hoy (4:09/km en 100m y 4:15/km en 200m): 100m en 27-30s · 200m en 54-58s · 400m en 1:58-2:06. Controla un punto respecto al sprint máximo para cuidar articulaciones con 110 kg.' },
-  { name: '🟢 Día de Zona 2 (Domingo)', pace: '6:25 - 6:45 /km', hr: '113 - 144 ppm (Z2 Garmin)', desc: 'Tu Zona 2 real configurada en Garmin. Hoy tu primer km a 6:29/km salió a 142 ppm: ritmo perfecto para construir motor y quemar grasa sin impacto agresivo.' },
-  { name: '🔥 Día de Umbral (Miércoles)', pace: '5:45 - 6:00 /km', hr: '151 - 169 ppm (Z4 Garmin)', desc: 'Tu Zona 4 real de Garmin. Trabajar bloques continuos a 5:45-6:00/km te asegura llegar sobrado a bajar de 60 min (6:00/km) el 17 de febrero.' }
+  { name: '⚡ Día de Series (Viernes)', pace: '4:30 - 5:15 /km', hr: 'RPE 7.5-8/10', desc: '100m en 27-30s · 200m en 54-58s · 400m en 1:58-2:06. Al ser bloques cortos no afecta la deriva; controla un punto bajo el sprint máximo para cuidar articulaciones.' },
+  { name: '🟢 Día de Zona 2 (Domingo)', pace: '6:25 → 6:55 /km (manda el pulso)', hr: '113 - 144 ppm (tope deriva 149)', desc: 'Min 0–12: busca 130–142 ppm. Al llegar al min 12–15 el pulso sube solo (deriva cardíaca): afloja 15-25 s/km o camina 45–60 s para resetearlo −15 ppm. Tope máximo: 150 ppm.' },
+  { name: '🔥 Día de Umbral (Miércoles)', pace: '5:50 - 6:02 /km', hr: '151 - 168 ppm (Z4 Garmin)', desc: 'Empieza el 1er km 5 s más suave (151–158 ppm) para dejar margen a la deriva del min 10–15 y cerrar el bloque en Z4 limpia (162–168 ppm) sin saltar a Z5 (>169).' }
 ];
 
 // Plan 10K · 17 Febrero 2027 (7 semanas calibradas a los datos reales de Garmin del 1 Ene 2027)
@@ -331,22 +331,22 @@ const RUNNING_PLAN = [
         estKm: 2.65
       },
       run2: {
-        title: '🟢 ZONA 2 · Rodaje Base 5 km (113–144 ppm)',
+        title: '🟢 ZONA 2 · Rodaje Base 5 km (gestión deriva min 12)',
         type: '🟢 Día de Zona 2 (Domingo 3 Ene)',
-        rpe: '6:25 - 6:45 /km · Vigila el reloj: 113 - 144 ppm (Z2 real Garmin)',
-        warmup: '5 min caminar rápido + movilidad de tobillos y 6 Bird-Dog',
-        main: '5 km continuos manteniéndote dentro de tu Zona 2 real de Garmin (113–144 ppm, en torno a 6:25–6:45/km como tu primer km de calentamiento de hoy). Si el pulso sube de 146 ppm, afloja 10-15 seg/km.',
+        rpe: 'Min 0-12: 130-143 ppm (~6:30) · Min 12+: afloja a 6:45-7:00 o camina 45s si sube >149 ppm',
+        warmup: '400 ml agua antes de salir + 5 min caminar rápido + movilidad tobillos y 6 Bird-Dog',
+        main: '5 km guiados por PULSO, no por reloj de ritmo:\n• Primeros 12-15 min: cómodo en tu Z2 (130–144 ppm, ~6:25–6:40/km).\n• Si a partir del min 12-15 sube por deriva cardíaca a >148 ppm: baja ritmo 15-20 s/km o haz 1 micro-pausa de 45–60 seg caminando para resetear el pulso y seguir.',
         cooldown: '5 min caminar + estirar gemelos y cadera',
-        planB: 'Si notas piernas cargadas del sábado: 3×(10 min trote Z2 + 1:30 andar) o 35 min bici/elíptica en 125-140 ppm.',
+        planB: 'Si notas piernas cargadas del sábado: 3×(10 min trote Z2 + 1:00 andar) o 35 min bici/elíptica en 125-140 ppm.',
         estMinutes: 43,
         estKm: 5.0
       },
       run3: {
-        title: '🔥 UMBRAL · 3 × 1 km a 5:50–6:00/km (Z4)',
+        title: '🔥 UMBRAL · 3 × 1 km a 5:52–6:02/km (Z4 controlada)',
         type: '🔥 Día de Umbral (Miércoles 6 Ene)',
-        rpe: '5:50 - 6:00 /km · 152 - 166 ppm (Z4 Garmin) · Recup 2:00 andando',
-        warmup: '1.2 km trote muy suave en Zona 2 (~6:40/km · <144 ppm)',
-        main: '3 bloques de 1 km continuos clavando 5:50–6:00/km (zona umbral Z4, sin entrar en Z5 >169 ppm) con 2:00 caminando entre cada km. Usa el botón LAP del Forerunner 55.',
+        rpe: '5:52 - 6:02 /km · Sal en 152-158 ppm y cierra <168 ppm · Recup 2:00 andando',
+        warmup: '1.2 km trote muy suave en Zona 2 (~6:45/km · <142 ppm)',
+        main: '3 bloques de 1 km continuos a 5:52–6:02/km con 2:00 caminando (la pausa de 2 min corta la deriva entre bloques). Usa el botón LAP del Forerunner 55.',
         cooldown: '800 m trote muy suave/caminar + estirar gemelos',
         planB: 'Si notas sobrecarga articular: haz 2×1 km a 6:00/km o 30 min bici a ritmo constante fuerte.',
         estMinutes: 39,
@@ -373,13 +373,13 @@ const RUNNING_PLAN = [
         estKm: 4.6
       },
       run2: {
-        title: '🟢 ZONA 2 · Tirada Aeróbica 6.5 km (113–144 ppm)',
+        title: '🟢 ZONA 2 · Tirada Aeróbica 6.5 km (control deriva)',
         type: '🟢 Día de Zona 2 (Domingo 10 Ene)',
-        rpe: '6:25 - 6:45 /km · Pulso estricto en Z2 (113 - 144 ppm)',
-        warmup: '5 min caminar + 10 puentes de glúteo',
-        main: '6.5 km continuos en tu Zona 2 real. Concéntrate en cadencia ágil (~165-170 spm) y pasos silenciosos para ahorrar impacto.',
+        rpe: '113 - 144 ppm (tope deriva 149 ppm) · ~6:30 → 6:55 /km',
+        warmup: '400 ml agua con pizca de sal 45 min antes + 5 min caminar + 10 puentes glúteo',
+        main: '6.5 km guiados por pulso. Al pasar el min 15 (km 2.5–3) si el pulso se va a 148–150 ppm, camina 45–60 seg para resetear pulsaciones y sigue cómodo. No luches contra la deriva apretando ritmo.',
         cooldown: '5 min caminar + rutina anti-rigidez 6 min',
-        planB: 'Opción conservadora: 3.5 km Z2 + 1 min caminar + 3 km Z2.',
+        planB: 'Opción estructurada anti-deriva: 3 km Z2 + 1 min caminar + 3.5 km Z2.',
         estMinutes: 53,
         estKm: 6.5
       },
@@ -415,22 +415,22 @@ const RUNNING_PLAN = [
         estKm: 5.4
       },
       run2: {
-        title: '🟢 ZONA 2 · Tirada Larga 8 km (113–144 ppm)',
+        title: '🟢 ZONA 2 · Tirada Larga 8 km (con reset de pulso)',
         type: '🟢 Día de Zona 2 (Domingo 17 Ene)',
-        rpe: '6:20 - 6:40 /km · Pulso en Z2 Garmin (<145 ppm)',
-        warmup: '5 min caminar rápido + 10 puentes de glúteo',
-        main: '8 km continuos en Zona 2. Si quieres cuidar aún más las articulaciones, camina 45 seg al pasar el km 4.5 y sigue.',
+        rpe: '113 - 144 ppm (tope 149 ppm en deriva) · ~6:25 → 6:50 /km',
+        warmup: 'Bien hidratado + 5 min caminar rápido + 10 puentes de glúteo',
+        main: '8 km en Zona 2. Mete 1 micro-pausa planificada de 45–60 seg caminando en el km 4 (min ~25) para bajar el pulso −15 ppm y completar la segunda mitad en Z2 limpia.',
         cooldown: '6 min caminar + estirar gemelos y cadera',
         planB: 'Si notas sobrecarga: 6 km Z2 o 45 min bici estática Zona 2.',
         estMinutes: 62,
         estKm: 8.0
       },
       run3: {
-        title: '🔥 UMBRAL · 3 km continuos a 5:48–5:58/km',
+        title: '🔥 UMBRAL · 3 km continuos (sal suave por deriva)',
         type: '🔥 Día de Umbral (Miércoles 20 Ene)',
-        rpe: '5:48 - 5:58 /km (~17:40 los 3 km) · 154 - 167 ppm (Z4)',
-        warmup: '1.5 km trote suave en Zona 2',
-        main: '3 km seguidos sin parar en Zona 4 (5:48–5:58/km). Controla el primer km a 5:55 para terminar fuerte y sin entrar en Z5 (>169 ppm).',
+        rpe: 'Km 1: 5:58 (152-158 ppm) · Km 2-3: 5:50-5:55 (160-168 ppm Z4)',
+        warmup: '1.5 km trote suave en Zona 2 (<142 ppm)',
+        main: '3 km seguidos en Zona 4 (~17:45). CLAVE ANTI-DERIVA: empieza el km 1 tranquilo a 5:58/km para que el pulso suba gradualmente a 162–168 ppm en el km 3 sin reventar en Z5 (>169).',
         cooldown: '1 km trote suave/caminar + estirar',
         planB: 'Si hoy hay molestias: divídelo en 3×1 km con 1:30 andando.',
         estMinutes: 41,
@@ -499,22 +499,22 @@ const RUNNING_PLAN = [
         estKm: 5.5
       },
       run2: {
-        title: '🟢 ZONA 2 · Tirada Larga 9 km (113–144 ppm)',
+        title: '🟢 ZONA 2 · Tirada Larga 9 km (con 1-2 resets de pulso)',
         type: '🟢 Día de Zona 2 (Domingo 31 Ene)',
-        rpe: '6:15 - 6:35 /km · Pulso en Z2 Garmin (<145 ppm)',
-        warmup: '5 min caminar + 10 puentes de glúteo',
-        main: '9 km continuos en Zona 2. Prueba ya zapatillas, calcetines y desayuno del 17 de febrero. Puedes caminar 45 seg en el km 5 si lo prefieres.',
+        rpe: '113 - 144 ppm (tope deriva 149) · ~6:20 → 6:45 /km',
+        warmup: 'Hidratación previa + 5 min caminar + 10 puentes de glúteo',
+        main: '9 km en Zona 2. Notarás que con ~4 kg menos la deriva tarda mucho más en aparecer (min 20-25). Aun así, camina 45 seg en el km 4.5 para resetear pulso y cuidar articulaciones.',
         cooldown: '7 min caminar + rutina anti-rigidez',
         planB: 'Si aparece molestia a mitad: para en 7 km sin forzar.',
         estMinutes: 66,
         estKm: 9.0
       },
       run3: {
-        title: '🔥 UMBRAL · 4 km continuos a 5:48–5:58/km',
+        title: '🔥 UMBRAL · 4 km continuos (progresivo anti-deriva)',
         type: '🔥 Día de Umbral (Miércoles 3 Feb)',
-        rpe: '5:48 - 5:58 /km (~23:30 los 4 km) · 156 - 168 ppm (Z4)',
-        warmup: '1.5 km trote suave en Zona 2',
-        main: '4 km seguidos sin parar por debajo de 6:00/km (5:48–5:58/km). Es la sesión reina para asegurar tu sub-60 min el 17 de febrero.',
+        rpe: 'Km 1-2: 5:56-6:00 (154-160 ppm) · Km 3-4: 5:48-5:54 (162-168 ppm)',
+        warmup: '1.5 km trote suave en Zona 2 (<142 ppm)',
+        main: '4 km seguidos por debajo de 6:00/km (~23:40). Arranca los primeros 2 km con reserva para absorber la deriva del min 12–15 y cerrar fuerte en Z4 limpia.',
         cooldown: '1 km trote suave/caminar + estirar',
         planB: 'Si estás cansado: haz 2×2 km a 5:55/km con 2:00 andando.',
         estMinutes: 45,
@@ -541,11 +541,11 @@ const RUNNING_PLAN = [
         estKm: 5.0
       },
       run2: {
-        title: '🟢 ZONA 2 · Tirada Pico 10 km suaves (Z2)',
+        title: '🟢 ZONA 2 · Tirada Pico 10 km suaves (con reset km 5)',
         type: '🟢 Día de Zona 2 (Domingo 7 Feb)',
-        rpe: '6:15 - 6:35 /km · Todo en Zona 2 Garmin (<146 ppm)',
-        warmup: '5 min caminar',
-        main: '10 km tranquilos en Zona 2 pura para saber de sobra que tienes la distancia en las piernas sin gastar energía de cara al umbral del miércoles.',
+        rpe: '113 - 144 ppm (tope 149 ppm) · ~6:20 → 6:40 /km',
+        warmup: 'Hidratación + 5 min caminar',
+        main: '10 km tranquilos en Zona 2 pura (mete 45-60 seg caminando en el km 5 para resetear la deriva cardíaca y beber agua). Así sabes de sobra que tienes la distancia sin quemar piernas.',
         cooldown: '8 min caminar + estiramiento completo',
         planB: 'Si notas piernas cargadas: haz 8.5 km en Zona 2.',
         estMinutes: 72,
