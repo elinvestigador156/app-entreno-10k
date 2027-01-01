@@ -13,12 +13,12 @@ const GYM_PROGRAMS = {
   upper_lower: {
     id: 'upper_lower',
     name: 'Torso / Pierna Pro · Refuerzo + Bici Z2 (4 días)',
-    desc: 'Frecuencia 2 completa (45-50 min pesas + 20 min bici Zona 2) en Lun, Mar, Jue y Sáb para dejar SIEMPRE libres Viernes, Domingo y Miércoles para correr (nunca seguidos).',
+    desc: 'Frecuencia 2 completa (45-50 min pesas + 20 min bici Zona 2) en Sáb (Torso A), Lun (Pierna A), Mar (Torso B) y Jue (Pierna B), dejando SIEMPRE libres Viernes, Domingo y Miércoles para correr (nunca seguidos).',
     daysOrder: ['torso_a', 'pierna_a', 'torso_b', 'pierna_b'],
-    dayMap: { torso_a: 1, pierna_a: 2, torso_b: 4, pierna_b: 6 }, // Lun, Mar, Jue, Sáb -> Running fijo Vie, Dom, Mié!
+    dayMap: { torso_a: 6, pierna_a: 1, torso_b: 2, pierna_b: 4 }, // Sáb, Lun, Mar, Jue -> Running fijo Vie, Dom, Mié!
     routines: {
       torso_a: {
-        id: 'torso_a', short: 'Torso A', dayShort: 'Lun',
+        id: 'torso_a', short: 'Torso A', dayShort: 'Sáb',
         name: 'TORSO A · Fuerza + Antebrazo (Flexores) + Bici Z2',
         focus: 'Pecho, Espalda segura, Hombro lateral, Tríceps y Antebrazo + 20 min Bici Z2',
         duration: '48 min pesas + 20 min bici Z2',
@@ -31,12 +31,12 @@ const GYM_PROGRAMS = {
           { id: 'ul_ta_5', svgKey: 'push_4', name: 'Elevaciones laterales con mancuernas', alternatives: ['Elevaciones laterales en polea baja', 'Elevaciones laterales en máquina'], sets: 3, reps: '12-15', restSec: 60, defaultWeight: 7, tip: 'Frecuencia 2 de hombro lateral: sube hasta la línea del hombro sin balancear el tronco.' },
           { id: 'ul_ta_6', svgKey: 'triceps_overhead', focusTags: ['💪 TRÍCEPS'], name: 'Extensión de tríceps sobre la cabeza en polea', alternatives: ['Press francés con mancuernas', 'Extensión sobre cabeza con mancuerna sentado'], sets: 3, reps: '10-12', restSec: 60, defaultWeight: 18, tip: 'Cabeza larga del tríceps en estiramiento: codos estables y extensión completa arriba.' },
           { id: 'ul_ta_7', svgKey: 'pull_6', focusTags: ['✊ ANTEBRAZO', 'BÍCEPS'], name: 'Curl martillo con mancuernas', alternatives: ['Curl martillo en polea con cuerda', 'Curl de bíceps con barra Z'], sets: 3, reps: '10-12', restSec: 60, defaultWeight: 10, tip: 'Complementario Antebrazo #1 (braquiorradial + bíceps): pulgares arriba, codos pegados y cero balanceo.' },
-          { id: 'ul_ta_8', svgKey: 'wrist_curl', focusTags: ['✊ ANTEBRAZO'], name: 'Curl de muñeca en banco (o tras espalda)', alternatives: ['Curl de muñeca con barra por detrás de la espalda', 'Dead Hang colgado de barra (35-45 seg)'], sets: 3, reps: '15-20', restSec: 45, defaultWeight: 8, tip: 'Complementario Antebrazo #2 (flexores): hoy sí puedes apretar antebrazo a fondo porque mañana Pierna A usa máquinas.' },
+          { id: 'ul_ta_8', svgKey: 'wrist_curl', focusTags: ['✊ ANTEBRAZO'], name: 'Curl de muñeca en banco (o tras espalda)', alternatives: ['Curl de muñeca con barra por detrás de la espalda', 'Dead Hang colgado de barra (35-45 seg)'], sets: 3, reps: '15-20', restSec: 45, defaultWeight: 8, tip: 'Complementario Antebrazo #2 (flexores): hoy sábado puedes apretar antebrazo a fondo; mañana toca Zona 2 suave y el lunes Pierna A en máquinas.' },
           { id: 'ul_ta_9', svgKey: 'bike_z2', focusTags: ['🚴 ZONA 2'], name: 'Bicicleta estática Zona 2 (post-pesas)', alternatives: ['Caminata inclinada en cinta (8-10% · 20 min)', 'Elíptica suave Zona 2 (20 min)'], sets: 1, reps: '20 min', restSec: 0, defaultWeight: 0, tip: 'SIEMPRE después de las pesas. Pulso 130-148 ppm, cadencia ágil (75-85 rpm) y respiración cómoda para sumar base aeróbica y quemar grasa sin impacto.' }
         ]
       },
       pierna_a: {
-        id: 'pierna_a', short: 'Pierna A', dayShort: 'Mar',
+        id: 'pierna_a', short: 'Pierna A', dayShort: 'Lun',
         name: 'PIERNA A · Cuádriceps, Glúteo, Lumbar + Bici Z2',
         focus: 'Cuádriceps seguro, Glúteo mayor, Isquios, Tobillos y Extensión Lumbar + 20 min Bici Z2',
         duration: '48 min pesas + 20 min bici Z2',
@@ -52,7 +52,7 @@ const GYM_PROGRAMS = {
         ]
       },
       torso_b: {
-        id: 'torso_b', short: 'Torso B', dayShort: 'Jue',
+        id: 'torso_b', short: 'Torso B', dayShort: 'Mar',
         name: 'TORSO B · Hipertrofia, Postura, Core Lumbar + Bici Z2',
         focus: 'Espalda, Pecho completo, Hombro, Antebrazo (extensores) y Core Lumbar + 20 min Bici Z2',
         duration: '48-52 min pesas + 20 min bici Z2',
@@ -65,13 +65,13 @@ const GYM_PROGRAMS = {
           { id: 'ul_tb_5', svgKey: 'lat_cable', name: 'Elevaciones laterales en polea baja', alternatives: ['Elevaciones laterales con mancuernas', 'Elevaciones laterales en máquina'], sets: 3, reps: '12-15', restSec: 60, defaultWeight: 5, tip: 'Frecuencia 2 de hombro lateral con tensión constante desde el primer centímetro.' },
           { id: 'ul_tb_6', svgKey: 'pull_4', name: 'Facepull en polea alta', alternatives: ['Peck Deck inverso (pájaros máquina)', 'Pájaros con mancuernas sentado'], sets: 3, reps: '15', restSec: 60, defaultWeight: 15, tip: 'Tira hacia la frente separando la cuerda. Clave para postura y hombros sanos.' },
           { id: 'ul_tb_7', svgKey: 'push_5', focusTags: ['💪 TRÍCEPS'], name: 'Extensión de tríceps en polea alta con cuerda', alternatives: ['Extensión de tríceps barra V', 'Fondos en máquina de tríceps'], sets: 3, reps: '10-12', restSec: 60, defaultWeight: 20, tip: 'Codos pegados a las costillas y abre ligeramente la cuerda abajo 1 seg.' },
-          { id: 'ul_tb_8', svgKey: 'curl_bar', focusTags: ['✊ ANTEBRAZO', 'BÍCEPS'], name: 'Curl inverso en barra Z o polea baja', alternatives: ['Curl martillo en polea con cuerda', 'Curl de bíceps en banco inclinado'], sets: 3, reps: '12-15', restSec: 60, defaultWeight: 15, tip: 'Complementario Antebrazo #3 (extensores y braquiorradial): agarre prono controlado para NO agotar tu agarre antes del RDL de mañana.' },
+          { id: 'ul_tb_8', svgKey: 'curl_bar', focusTags: ['✊ ANTEBRAZO', 'BÍCEPS'], name: 'Curl inverso en barra Z o polea baja', alternatives: ['Curl martillo en polea con cuerda', 'Curl de bíceps en banco inclinado'], sets: 3, reps: '12-15', restSec: 60, defaultWeight: 15, tip: 'Complementario Antebrazo #3 (extensores y braquiorradial): agarre prono controlado para llegar con buen agarre al RDL del jueves.' },
           { id: 'ul_tb_9', svgKey: 'dead_bug', focusTags: ['🛡️ LUMBAR', 'CORE'], name: 'Dead Bug lento (o Pallof Press en polea)', alternatives: ['Pallof Press en polea (10/lado · pausa 2s)', 'Plancha abdominal (40 seg)'], sets: 3, reps: '10 / lado', restSec: 45, defaultWeight: 0, tip: 'Complementario Lumbar #2: zona lumbar SIEMPRE pegada al suelo al estirar brazo y pierna contrarios. Activa tu faja abdominal protectora.' },
-          { id: 'ul_tb_10', svgKey: 'bike_z2', focusTags: ['🚴 ZONA 2'], name: 'Bicicleta estática Zona 2 (post-pesas)', alternatives: ['Caminata inclinada en cinta (8-10% · 20 min)', 'Elíptica suave Zona 2 (20 min)'], sets: 1, reps: '20 min', restSec: 0, defaultWeight: 0, tip: '20 min constantes en Zona 2 (130-148 ppm). Sin sprint final para llegar fresco a Pierna B mañana.' }
+          { id: 'ul_tb_10', svgKey: 'bike_z2', focusTags: ['🚴 ZONA 2'], name: 'Bicicleta estática Zona 2 (post-pesas)', alternatives: ['Caminata inclinada en cinta (8-10% · 20 min)', 'Elíptica suave Zona 2 (20 min)'], sets: 1, reps: '20 min', restSec: 0, defaultWeight: 0, tip: '20 min constantes en Zona 2 (130-144 ppm). Sin sprint final para llegar fresco al Umbral de carrera de mañana miércoles.' }
         ]
       },
       pierna_b: {
-        id: 'pierna_b', short: 'Pierna B', dayShort: 'Sáb',
+        id: 'pierna_b', short: 'Pierna B', dayShort: 'Jue',
         name: 'PIERNA B · Cadena Posterior, Glúteo, Agarre + Bici Z2',
         focus: 'RDL seguro, Glúteo completo, Cuádriceps, Sóleo, Lumbar McGill y Agarre + 20 min Bici Z2',
         duration: '48-50 min pesas + 20 min bici Z2',
